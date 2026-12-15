@@ -85,7 +85,7 @@ def tree_names(body, width):
         pos = end + 1 + width
 
 
-LOCAL = re.compile(r'(?i)(?:config\.json|private-services\.json|fx-history\.json|\.collector-daily\.json|.+\.(?:bundle|zip|tar|gz|dmg|key|pem|jsonl|log|sqlite\w*|local\.json|bak\w*))')
+LOCAL = re.compile(r'(?i)(?:config\.json|private-services\.json|tokenbook-profile\.json|api-keys\.env|fx-history\.json|\.collector-daily\.json|.+\.(?:bundle|zip|tar|gz|dmg|key|pem|jsonl|log|sqlite\w*|local\.json|bak\w*))')
 PRIVATE_DIRS = {'tokenbook-recovery', 'tokenbook-ledger', 'scratch', '.workbuddy', '.config', 'artifacts'}
 LEDGERS = {'billing.json', 'monthly-costs.json', 'snapshot.json', 'canonical.json', 'spend-history.json',
            'requests.json', 'software.json', 'comparisons.json'}
@@ -127,12 +127,27 @@ def verify_snapshot(history=False):
         return found
     clean = assets(root)
     index = {path: oid for _, oid, path in index_entries() if protected(path.lower())}
-    if clean != index:
-        raise ValueError('sample or image changed')
+    # Only separately reviewed documentation images can differ from the root.
+    # Each local approval binds one exact path to one Git blob, never a directory.
+    reviewed = set()
+    for setting in settings:
+        if setting.startswith(b'tokenbook.reviewedimage\n'):
+            blob, path = setting.split(b'\n', 1)[1].split(b' ', 1)
+            if not re.fullmatch(rb'[a-f0-9]{40,64}', blob) or not re.fullmatch(rb'docs/images/[a-z0-9-]+\.png', path):
+                raise ValueError('invalid image approval')
+            reviewed.add((path.decode('ascii'), blob))
+
+    def verify(found):
+        if clean.keys() - found.keys():
+            raise ValueError('protected asset missing')
+        for path, oid in found.items():
+            if clean.get(path) != oid and (path, oid) not in reviewed:
+                raise ValueError('sample or image changed')
+
+    verify(index)
     if history:
         for rev in git('rev-list', '--all', '--not', root).splitlines():
-            if assets(rev.decode('ascii')) != clean:
-                raise ValueError('historical sample or image changed')
+            verify(assets(rev.decode('ascii')))
 
 
 def check(history=False):

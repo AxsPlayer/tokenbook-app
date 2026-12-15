@@ -1,6 +1,6 @@
 [project]
 name = "tokenbook"
-version = "0.2.1"
+version = "0.3.0"
 description = "Tokenbook：本地只读的 AI 订阅账本——额度、账单、免费福利与可用调用，一屏看清。"
 readme = "README.md"
 requires-python = ">=3.9"

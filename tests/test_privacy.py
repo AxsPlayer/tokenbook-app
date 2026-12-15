@@ -67,6 +67,7 @@ class PrivacyTest(unittest.TestCase):
 
     def test_private_paths(self):
         for path in ('config.json', 'temp/billing.json', 'tokenbook-ledger/info.txt',
+                     'temp/api-keys.env', 'tokenbook-profile.json',
                      'scratch/run.txt', 'copy/USER.local.json', 'dump.bundle', 'backup.zip',
                      'tokenbook-recovery/rebuild.py', 'logs/raw.jsonl', '.workbuddy/test.txt'):
             self.assertTrue(gate.local_path(path), path)
@@ -84,6 +85,23 @@ class PrivacyTest(unittest.TestCase):
         with patch.object(gate, 'git', side_effect=base[:1] + [root + b'\n' + b'd' * 40]):
             with self.assertRaises(ValueError):
                 gate.verify_snapshot(True)
+
+    def test_image_approval_is_local_and_exact(self):
+        root, before, after = (c * 40 for c in (b'a', b'b', b'c'))
+        path = b'docs/images/demo.png'
+        config = b'tokenbook.saferoot\n' + root + b'\0tokenbook.reviewedimage\n' + after + b' ' + path + b'\0'
+        base = b'100644 blob ' + before + b'\t' + path + b'\0'
+        for dest, blob, ok in ((path, after, True), (path, root, False),
+                               (b'docs/images/private.png', after, False), (b'data/billing.json', after, False)):
+            entry = b'100644 ' + blob + b' 0\t' + dest + b'\0'
+            if dest != path:
+                entry += b'100644 ' + before + b' 0\t' + path + b'\0'
+            with patch.object(gate, 'git', side_effect=[config, root, base, entry]):
+                if ok:
+                    gate.verify_snapshot()
+                else:
+                    with self.assertRaises(ValueError):
+                        gate.verify_snapshot()
 
     def test_index(self):
         self.assertNotIn('历史', self.scan(False))

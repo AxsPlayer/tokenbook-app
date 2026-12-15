@@ -1,62 +1,22 @@
 <div align="center">
-
-<img src="docs/images/logo.svg" width="84" height="84" alt="Tokenbook logo">
-
-# Tokenbook
-
-**Your local AI subscription ledger, 6-dimension model evaluation bench, and personal machine ops dashboard.**
-
-What you spent · what's left · which model is worth its credits · whether local services and cron jobs are alive — all on one screen.
-
-`Zero Dependencies (Python stdlib)` · `127.0.0.1 Only` · `No Credential Uploads` · `Strict Code/Data Isolation`
-
-![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
-![Runtime](https://img.shields.io/badge/runtime-stdlib%20only-2ea043)
-![Collector](https://img.shields.io/badge/collector-macOS-111111?logo=apple&logoColor=white)
-[![License](https://img.shields.io/badge/license-MIT-D41F35)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/AxsPlayer/tokenbook-app?style=social)](https://github.com/AxsPlayer/tokenbook-app/stargazers)
-
-[中文](README.md) · **English**
-
-[Quick Start](#quick-start) · [Highlights](#highlights) · [Pages](#pages) · [Code & Data Isolation](#code--data-isolation) · [Zero-Secret Migration](#zero-secret-machine-migration) · [Checks & Dev](#checks--development)
-
+  <img src="docs/images/logo.svg" width="72" height="72" alt="Tokenbook">
+  <h1>Tokenbook</h1>
+  <p><strong>Track AI subscriptions, remaining quotas and local token usage in one ledger.</strong></p>
+  <p><a href="README.md">中文</a> · English　|　<a href="#quick-start">Quick start</a> · <a href="SECURITY.md">Security</a> · <a href="LICENSE">MIT</a></p>
 </div>
 
-<br>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
+  <img src="docs/images/overview-light.png" alt="Six months of subscription costs, a breakdown by product and remaining quotas for five accounts" width="100%">
+</picture>
 
-<p align="center">
-  <img src="docs/images/overview-light.png" alt="Tokenbook Ledger page (light mode): monthly spend, history and per-product quota" width="100%">
-</p>
-<p align="center"><sub>Ledger page (light mode, running on the sanitized example ledger shipped with the repo; supports Light / Dark / System themes; UI is in Chinese) · <a href="docs/images/overview-light-full.png">View full-length screenshot</a></sub></p>
+<p align="center"><sub>v0.3.0 · Chinese interface. All screenshots use simulated data. Prices are illustrative. <a href="docs/images/overview-light-full.png">Full ledger</a></sub></p>
 
----
+What does a ¥600 annual subscription cost this month? The payments view records ¥600 in the month of purchase. The amortized view spreads it across twelve months at ¥50 each. Select a month to see its breakdown, then select a product to check its quota and next reset.
 
-## Why Tokenbook
+## Quick start
 
-The more AI subscriptions and local services you run, the harder four questions get:
-
-| Pain Point | Reality | Tokenbook's Answer |
-|---|---|---|
-| **Scattered quotas & expirations** | Jumping across a dozen vendor dashboards; the expiring credit is always noticed last | **Ledger + 30-day expiry radar**: monthly/annual amortization, balance history, and honest "unverified" status when unreadable |
-| **Missed daily/monthly freebies** | Free credits and check-ins hide across websites and desktop clients | **Freebies checklist**: what to claim today, verified cash value only, and claim tracking |
-| **Model selection by vibes** | Public leaderboards rarely match your real workload or actual credit cost | **6-dim Model Eval Bench**: machine-gradable tasks, 0–100 continuous scores, Pareto cost-quality frontier, and side-by-side UI blind test |
-| **Silent local service / cron failures** | Scripts crash, ports collide, or external disks unmount days before you notice | **Local discovery + Ops dashboard**: auto-scans local services and scheduled jobs, checkbox opt-in monitoring, and root-cause triage |
-
----
-
-## Highlights
-
-- **Ledger & Spend**: actual monthly spend, currency breakdown, 12-month trend, and renewal/expiry alerts. Never fabricates numbers or substitutes stale caches.
-- **6-Dimension Model Eval Bench (`#/eval`)**: dispatches local CLI models across **UI Aesthetics / Deep Writing / Hardcore Debugging / High-Order Logic / Deep Research / Product Architecture** with 0–100 continuous scoring, exact credit cost & latency, Pareto frontier scatter plot, 6-dim heatmap, and sandboxed `<iframe>` side-by-side blind UI comparison.
-- **Point-and-Click Local Discovery**: the onboarding wizard scans installed AI CLIs, listening local HTTP services, and `launchd` / `crontab` jobs — check the boxes to monitor, zero hand-edited JSON required.
-- **Zero-Secret Machine Migration**: export a single `tokenbook-profile.json` (strictly stripped of API keys, cookies, and webhooks) and import it on a new computer to restore all product lists, service probes, and job groupings.
-- **Zero Dependencies & Privacy First**: pure Python 3.9+ stdlib (`python3 server.py`), binds strictly to `127.0.0.1`, no cloud backend, no telemetry.
-
----
-
-## Quick Start
-
-Requires **Python 3.9+** only — no `pip install` or `npm install`:
+On macOS, the example dashboard runs on Python 3.9+ with the standard library.
 
 ```bash
 git clone https://github.com/AxsPlayer/tokenbook-app.git
@@ -64,108 +24,64 @@ cd tokenbook-app
 python3 server.py
 ```
 
-Open **<http://127.0.0.1:8770/>**. First run loads the shipped **example ledger** and opens the **6-step onboarding wizard (`#/welcome`)**:
+Open [the dashboard](http://127.0.0.1:8770/). Select **总账** to explore the sample ledger. Press `Ctrl+C` in your terminal to stop the server.
 
-```text
-1. Your name       →  2. Create your ledger folder  →  3. Pick AI products
-4. Login & probe   →  5. Scan local services & jobs →  6. Run first sync & schedule
-```
+| Goal | Steps |
+| --- | --- |
+| See local token counts | Select **建个人账本并开启统计** in the setup wizard. Check the directory first if you already have a ledger. Reading local logs requires no subscription sign-in. |
+| Connect an account | In **设置与接入**, review detected products and choose which available scopes to enable for quotas, invoices or subscriptions. Select **去官网登录并同步** and sign in on the provider's site. Web connections require EgoLite and `ego-browser`. CLI sources require the corresponding client. |
+| Check a sync | Return to the dashboard and check each channel's status and timestamp. Retry missing data or pause future collection while preserving history. |
+| Run in the background | Check login startup and scheduled collection separately. With the relevant schedules enabled, quota checks can run hourly and billing checks daily. |
 
-CLI / AI-agent shortcuts:
+You can also download the source ZIP and run `python3 server.py` from the extracted folder. On macOS, double-clicking `启动 Tokenbook.command` attempts to register a user login item. Use the terminal command for a temporary session.
 
-```bash
-python3 tools/setup.py --discover                     # Print local CLI / service / cron scan report
-python3 tools/discover.py --export profile.json       # Export zero-secret portable profile
-python3 tools/discover.py --import profile.json       # Import profile on a new machine
-```
+## Reading the ledger
 
----
+- **Cost** — Switch between actual subscription payments and amortized cost over six months. Monthly charges follow the documented service period when available. Annual charges span twelve months. Top-ups are tracked separately. Confirmed full refunds reverse the charge. Original currencies are retained and missing exchange rates remain unresolved. Manual prices can inform estimates without creating past payments.
+- **Quota** — Check remaining credits, reset windows and membership expiry separately. Some providers also expose individual credit batches. Utilization needs a verified capacity for the same pool. Forecasts wait for comparable samples.
+- **Usage** — Select seven days, thirty days or the current month. Click a day to see its model mix and hover for exact counts. `1M` means one million tokens. Clients differ in how they count cache and context, so token totals cannot establish actual spending.
 
-## Pages
+![Synthetic daily totals and model distribution across four local clients](docs/images/usage-light.png)
 
-| Sidebar | Purpose | Route |
-|---|---|---|
-| **Today (`今天`)** | Action items right now: expiring quotas, pending claims, broken jobs/services | `#/today` |
-| **Jobs (`任务`)** | `launchd` / `cron` schedule monitor, failure attribution, inline run/restart/free-port | `#/schedule` |
-| **Services (`服务`)** | Local HTTP service probes, disk/port/process health checks, crashloop alerts | `#/services` |
-| **Ledger (`总账`)** | Monthly spend, 12-month trend, per-product quota & reset countdown | `#/overview` |
-| **Freebies (`福利`)** | Daily/monthly free credits checklist with verified cash value | `#/free` |
-| **Models (`模型`)** | Industry benchmarks with public sources + live connectivity tests for CLI / API / MCP | `#/models` |
-| **Evals (`评估`)** | 6-dim continuous scoring, Pareto cost-quality frontier, heatmap & UI blind test gallery | `#/eval` |
-| **Settings (`设置`)** | Ledger directory, re-scan local services/jobs, zero-secret profile export/import | `#/settings` |
+Local usage covers WorkBuddy, CodeBuddy, Claude Code and Codex. Identifiable desktop Code sessions are already included in Claude Code totals. Encrypted records stay encrypted. Sessions without readable counters may be missing. Disable local tracking in **设置** at any time.
 
-<table>
-  <tr>
-    <td width="50%">
-      <img src="docs/images/eval-light.png" alt="6-dim model evaluation bench (light mode)">
-      <p align="center"><b>Evals</b> · 6-dim heatmap + Pareto cost-quality frontier + continuous scoring</p>
-    </td>
-    <td width="50%">
-      <img src="docs/images/free-light.png" alt="Freebies page (light mode)">
-      <p align="center"><b>Freebies</b> · Only converts items with verifiable unit prices</p>
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2">
-      <img src="docs/images/welcome-light.png" alt="6-step onboarding wizard (light mode)">
-      <p align="center"><b>Onboarding (`#/welcome`)</b> · 6-step point-and-click setup with auto-discovery</p>
-    </td>
-  </tr>
-</table>
+## Data and permissions
 
----
+| Location | Contents |
+| --- | --- |
+| `data/` and `tests/fixtures/` | Examples and test data distributed with the source. Keep personal records elsewhere. |
+| `~/tokenbook-ledger/` | Suggested quick-start directory for accounts, balances and payments. You can choose a different directory outside the repository. |
+| `~/.config/tokenbook/` | Local preferences, monitoring settings and optional evaluation records. |
+| `scratch/` | Local collection artifacts that may contain page text, screenshots or command output. Keep these private. |
 
-## Code & Data Isolation
+The dashboard listens on `127.0.0.1:8770` by default and is intended for one local user. Do not expose it to the internet. Account sync contacts providers. Model fallback, evaluations, connection tests, notifications and heartbeats can also send network requests. Read the [security policy](SECURITY.md) before enabling them.
 
-Your personal ledger, credentials, and machine config **never enter the code repository**:
+Use **设置 → 换机迁移** to transfer product and monitoring settings. Review the exported profile for local paths and service addresses and transfer it privately. Back up the ledger separately and sign in again where needed.
 
-| Layer | Location | Contents | Tracked in Git? |
-|---|---|---|---|
-| **Code & Examples** | This repo (including `data/`) | Server, UI, eval suites, collector rules, sanitized example ledger | Yes |
-| **Local Config** | `~/.config/tokenbook/` | `config.json`, `ops.json`, `services.json`, `schedule-meta.json`, `evals/` | **No** |
-| **Your Ledger** | `~/Documents/tokenbook-ledger` (customizable to iCloud / external disk) | `billing.json`, `snapshot.json`, `accounts.json`, `learned_rules.json`, `.tokenbook.json` | **No** |
+## More features
 
-Resolution priority (see [`tools/data_path.py`](tools/data_path.py)): `--data-dir` → `MODEL_DATA_DIR` → `~/.config/tokenbook/config.json` → fallback to repo `data/`.
+**今天** gathers items needing attention. **任务** and **服务** monitor selected jobs and services. **福利** tracks available benefits. **模型** and **评估** compare capabilities, latency and costs. Running evaluations may consume paid credits.
 
----
+[Data format](docs/data-format.md) · [HTTP API](docs/api.md) · [Evaluations](docs/eval.md) · [Operations](docs/operations.md) · [Collector](tools/collector/README.md)
 
-## Zero-Secret Machine Migration
+<details>
+<summary>macOS background service and desktop preview</summary>
 
-1. On the old machine, go to **`#/settings`** and click **Export Profile (Zero-Secret)** (or run `python3 tools/discover.py --export tokenbook-profile.json`).
-2. Copy `tokenbook-profile.json` to the new machine (strictly contains no API keys, cookies, passwords, or webhooks).
-3. Click **Import Profile** (or run `python3 tools/discover.py --import tokenbook-profile.json`) to restore all products, HTTP service probes, and job groups, then sign in locally.
+If a background process cannot access Desktop or Documents, run `python3 tools/stage_macos.py` from a Git checkout. Review the generated user service configuration and follow the printed instructions. Install scheduled collection separately.
 
----
+This release distributes source code. To build a local desktop preview on Apple silicon, use macOS 12+, Xcode Command Line Tools, Git and Python 3.11 with Pillow. Run `python3.11 packaging/build_macos.py build/preview --local-python` with a new output directory. The local signature is for testing only.
 
-## Principles
+</details>
 
-| Principle | Hard Guarantee |
-|---|---|
-| **Local-only** | Binds to `127.0.0.1` only; `POST` enforces same-origin and `application/json`; never uploads credentials or ledgers |
-| **No fabricated numbers** | Unverified quotas stay "unverified"; unreadable ledgers return `503` instead of serving stale cache |
-| **Opt-in monitoring** | Discovery only presents candidates; nothing is written until you check and apply |
-| **Read-only on subscriptions** | Never auto-renews, re-routes, or clicks destructive vendor actions |
+## Contributing
 
----
-
-## Checks & Development
+Use Python 3.11 and Node.js 20+ for checks. Unset `MODEL_DATA_DIR` if it points to a personal ledger. UI tests use synthetic fixtures by default.
 
 ```bash
-bash tools/check.sh   # Requires Node 20+ (node binary only, no npm packages)
+python3 -m unittest discover -s tests
+bash tools/check.sh
 ```
 
-Runs 6 verification steps end-to-end: canonical consistency, example ledger schema validation, Python unit tests (`rules`, `setup`, `evals`, `discover`, `service_guard`, `ops`), HTTP security & fallback tests, UI rendering regression, and sandboxed daily collector gate tests.
+Review `.githooks/` and enable the checks with `git config --local core.hooksPath .githooks`. Configure your GitHub noreply address before committing. The optional [GitHub Actions template](tools/ci/check.yml.template) is inactive by default. Use synthetic examples when reporting issues and keep real logs, order IDs and account screenshots private.
 
-### Docs
-
-- [Data Format & Path Resolution](docs/data-format.md)
-- [Model Evaluation Design](docs/eval.md)
-- [Operations & Scheduled Collection](docs/operations.md)
-- [HTTP API Reference](docs/api.md)
-- [Security Policy](SECURITY.md)
-
----
-
-## License
-
-[MIT](LICENSE) © 2026 Kexi
+Maintained by [AxsPlayer](https://github.com/AxsPlayer) · [MIT license](LICENSE)

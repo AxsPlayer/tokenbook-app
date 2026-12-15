@@ -1209,7 +1209,7 @@ function renderLedgerPage() {
   const items = (state.billing.items || []).filter((b) => !b.hidden);
   const todos = lgTodos();
   const money = lgMoney(items);
-  // 小批次到期不该混进「要处理」的件数里：44 分（0.2%）和额度见底不是同一件事。
+  // 少量积分到期单独提示，不计入需要处理的账户数量。
   // 分开计数，标题先报真正要紧的几件，再把小批次挂个尾巴。
   const count = items.filter(lgHasQuota).length;
   const moneyTxt = money.priced ? `本月 ¥${formatNum(Math.round(money.total))}` : `${items.length} 个账户，${count} 个已读到额度`;

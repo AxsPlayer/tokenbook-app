@@ -651,10 +651,7 @@ function planPricing(b) {
       return { amount: w.amount, currency: 'CNY', cycle: w.cycle, source: src, wb: true };
     }
   }
-  // Google 这笔钱只记一次：Antigravity 是账本里能看见、paying=true 的那一条，
-  // Gemini 那条已停采并 hidden（网页用量对「还剩多少」没有信息量）。以前反过来
-  // 把价挂在隐藏的 gemini 上、把 antigravity 标成「共用不重复计费」，
-  // 于是 $19.99→$99.99 的订阅从来没进过月费表。
+  // 一份 Google 订阅只在 Antigravity 账户计费，避免隐藏的 Gemini 条目重复计入。
   if (b.id === 'antigravity') {
     const g = googlePrice(b);
     if (g) return g;

@@ -54,6 +54,8 @@ ops.local.json
 accounts.json
 config.json
 private-services.json
+tokenbook-profile.json
+api-keys.env
 credentials.json
 learned_rules.json
 .collector-daily.json
