@@ -1,0 +1,49 @@
+{
+  "note": "采集账户清单的最小模板，只演示三个通道各一条怎么写。正常情况不用手抄：跑 `python3 tools/setup.py`，它按 catalog.json 问你要接哪些、直接生成 accounts.json。要加模板里没有的产品，再照这里手写一条。accounts.json 已被 gitignore，不要把含个人账号或本机绝对路径的清单提交进仓库。",
+  "web": [
+    {
+      "id": "example-openrouter",
+      "name": "Example OpenRouter",
+      "url": "https://openrouter.ai/settings/credits",
+      "hint": "登录后打开额度或账单页",
+      "unit": "美元"
+    },
+    {
+      "id": "example-cloud-api",
+      "name": "Example Cloud API",
+      "url": "https://example.com/account/usage",
+      "hint": "登录后打开用量页",
+      "unit": "美元"
+    }
+  ],
+  "desktop": [
+    {
+      "id": "example-desktop-app",
+      "name": "Example Desktop App",
+      "app": "Example App",
+      "hint": "打开本机已登录的桌面客户端，采集器通过辅助功能树只读额度",
+      "unit": "百分比",
+      "note": "把 app 改成你本机的应用名；clicks 按实际界面填写，可用候选列表。",
+      "clicks": [
+        [
+          "Usage"
+        ],
+        [
+          "Credits"
+        ]
+      ]
+    }
+  ],
+  "cli": [
+    {
+      "id": "example-cli",
+      "name": "Example CLI",
+      "provider": "example",
+      "binary": "~/.local/bin/example-cli",
+      "hint": "本机 CLI 读取配额。请改成实际可执行文件路径，或把命令放到 PATH。",
+      "unit": "百分比",
+      "timeout": 30,
+      "note": "路径请用 ~/ 或命令名，不要提交带个人用户名的绝对路径。"
+    }
+  ]
+}

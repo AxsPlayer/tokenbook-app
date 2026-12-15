@@ -1,0 +1,48 @@
+#!/bin/bash
+# pre-commit：拦住「把整个工作区一起提交」的手。
+#
+# 背景：`git commit -a` / `git commit <路径>` 会把工作区里尚未准备好的改动
+#（本机账本、未跟踪脚本、别人正在改的文件）一起卷进本次提交，
+# 提交信息与内容不符，回滚时连带删掉不相关的改动。
+#
+# 判定依据（实测）：`git commit -a` 与 `git commit <pathspec>` 会让 git 使用临时索引，
+# GIT_INDEX_FILE 指向 `.git/index.lock` 或 `.git/next-index-<pid>.lock`；
+# 正常的 `git add` + `git commit` 是 `.git/index`。
+#
+# 绕过：`git commit --no-verify`，或 `ALLOW_TEMP_INDEX=1 git commit -a`。
+set -u
+python3 tools/check_privacy.py --identity || exit 1
+
+idx="${GIT_INDEX_FILE:-}"
+base="$(basename "$idx")"
+
+case "$base" in
+  index|"")
+    exit 0            # 正常路径：显式 add 之后的普通提交
+    ;;
+esac
+
+if [ "${ALLOW_TEMP_INDEX:-0}" = "1" ]; then
+  exit 0
+fi
+
+log="$(git rev-parse --git-dir 2>/dev/null)/commit-guard.log"
+{
+  printf '%s 拦截：GIT_INDEX_FILE=%s 参数=%s\n' \
+    "$(date '+%Y-%m-%d %H:%M:%S')" "$idx" "$(ps -o args= -p $PPID 2>/dev/null | head -c 200)"
+} >>"$log" 2>/dev/null
+
+cat >&2 <<'MSG'
+
+[pre-commit] 这次提交被拒：用了 `git commit -a` 或 `git commit <路径>`。
+
+请先精确 `git add` 具体文件再提交，避免把本机配置或没改完的文件卷进本次提交：
+
+    git add tools/collector/rules.py tools/data_path.py
+    git commit -m "说清改了什么"
+
+确需整仓提交：ALLOW_TEMP_INDEX=1 git commit -a -m "..."
+（被拦记录：.git/commit-guard.log）
+
+MSG
+exit 1

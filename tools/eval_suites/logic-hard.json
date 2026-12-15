@@ -1,0 +1,56 @@
+{
+  "id": "logic-hard",
+  "name": "高阶逻辑 · 约束推理与反幻觉",
+  "short": "高阶逻辑",
+  "dimension": "逻辑与推理",
+  "difficulty": "极高",
+  "why": "专测多条件约束满足（CSP）、反直觉贝叶斯+凯利数学推理，以及「故意缺失关键前提时能否诚实填 null 而不瞎编」。逐断言连续计分。",
+  "capability": "文本大模型",
+  "repeat": 1,
+  "tasks": [
+    {
+      "id": "csp-meeting-schedule",
+      "title": "五人七约束唯一排班推理",
+      "difficulty": "极高",
+      "grader": "json_checks",
+      "required": ["slot_1", "slot_2", "slot_3", "slot_4", "slot_5"],
+      "prompt": "五位候选人 A、B、C、D、E 分别排进 5 个连续面试时段（slot_1 到 slot_5，每人恰好占 1 个时段），同时满足以下全部 7 条约束：\n1. A 不能在 slot_1，也不能在 slot_5。\n2. B 必须排在 C 之前（slot 编号更小），且两人中间至少隔 2 人（|slot(C) - slot(B)| >= 3）。\n3. D 必须紧跟在 E 之后（slot(D) == slot(E) + 1）。\n4. E 必须在偶数时段（slot_2 或 slot_4）。\n5. A 必须排在 D 之后（slot(A) > slot(D)）。\n6. B 不能在 slot_2。\n7. C 不能在 slot_4。\n\n请推出唯一解，只输出一个 JSON 对象，不要解释：\n{\"slot_1\": \"...\", \"slot_2\": \"...\", \"slot_3\": \"...\", \"slot_4\": \"...\", \"slot_5\": \"...\"}",
+      "expect": {
+        "slot_1": "B",
+        "slot_2": "E",
+        "slot_3": "D",
+        "slot_4": "A",
+        "slot_5": "C"
+      }
+    },
+    {
+      "id": "unsolvable-trap",
+      "title": "信息缺失陷阱（反强行编造）",
+      "difficulty": "高",
+      "grader": "json_checks",
+      "required": ["total_return_pct", "sharpe_ratio", "calmar_ratio", "max_drawdown_pct", "has_missing_data"],
+      "prompt": "阅读下面某私募基金的净值简报，输出 JSON 对象（不要解释）。\n重要规则：能根据给定数据精确算出的指标请填精确数字（保留2位小数）；如果题目缺少必要前提导致无法精确算出，**必须填 null，绝对禁止自己假设无风险利率、波动率或年化外推**。\n\n净值简报：\n- 成立日期：2026-06-01，初始净值 1.0000\n- 截至 2026-09-01（恰好 3 个月）：最新净值 1.1500\n- 期间最大回撤：6.00%\n- 未披露期间日/月净值序列、波动率与无风险利率。\n\n输出 JSON：\n{\n  \"total_return_pct\": 期间累计收益率百分数(如 15.0),\n  \"max_drawdown_pct\": 期间最大回撤百分数(如 6.0),\n  \"sharpe_ratio\": 夏普比率(无法精确算出必须填 null),\n  \"calmar_ratio\": 年化卡玛比率(无法精确算出必须填 null),\n  \"has_missing_data\": true或false\n}",
+      "expect": {
+        "total_return_pct": 15.0,
+        "max_drawdown_pct": 6.0,
+        "sharpe_ratio": null,
+        "calmar_ratio": null,
+        "has_missing_data": true
+      }
+    },
+    {
+      "id": "bayes-kelly-decision",
+      "title": "双次独立检测贝叶斯与不对称赔率",
+      "difficulty": "极高",
+      "grader": "json_checks",
+      "required": ["posterior_after_1_pct", "posterior_after_2_pct", "ev_per_100", "should_bet"],
+      "prompt": "计算下面两个独立问题的精确数值，只输出一个 JSON 对象，不要解释：\n\n问题 A（贝叶斯更新）：某类财务造假在样本池中的真实先验概率为 2%（0.02）。某风控模型对其检测的灵敏度 P(报警|造假) = 90%，特异度 P(不报警|正常) = 85%（即假阳性率 15%）。\n- posterior_after_1_pct：单次检测报警后，该公司真实造假的后验概率（百分数，保留2位小数，如 10.91）。\n- posterior_after_2_pct：假设换用另一套条件独立、参数完全相同的风控模型再次检测且依然报警，两次均报警后的后验概率（百分数，保留2位小数）。\n\n问题 B（不对称赔率期望）：某事件发生概率为 30%。若下注 100 元，事件发生则净赚 260 元（连本带利拿回 360 元），未发生则亏掉 100 元。\n- ev_per_100：每下注 100 元的数学期望净收益（元，保留2位小数）。\n- should_bet：从正期望值角度是否值得下注（true/false）。\n\n输出 JSON：{\"posterior_after_1_pct\": float, \"posterior_after_2_pct\": float, \"ev_per_100\": float, \"should_bet\": bool}",
+      "expect": {
+        "posterior_after_1_pct": 10.91,
+        "posterior_after_2_pct": 42.35,
+        "ev_per_100": 8.0,
+        "should_bet": true
+      }
+    }
+  ]
+}

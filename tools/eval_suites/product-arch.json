@@ -1,0 +1,101 @@
+{
+  "id": "product-arch",
+  "name": "产品与架构 · 生产边界与权衡",
+  "short": "架构权衡",
+  "dimension": "产品与架构",
+  "difficulty": "极高",
+  "why": "评估多租户隔离、异步通知幂等、并发控制和异常对账。",
+  "capability": "文本大模型",
+  "repeat": 1,
+  "tasks": [
+    {
+      "id": "museum-tickets",
+      "title": "多场馆预约售票系统设计",
+      "difficulty": "极高",
+      "grader": "arch_audit",
+      "required_keys": [
+        "tenant_isolation",
+        "payment_idempotency",
+        "oversell_control",
+        "state_machine",
+        "reconciliation",
+        "top_risks"
+      ],
+      "check_groups": [
+        {
+          "name": "租户归属由服务端验证",
+          "any": [
+            "tenant_id",
+            "venue_id",
+            "服务端",
+            "后端校验"
+          ]
+        },
+        {
+          "name": "身份与角色授权",
+          "any": [
+            "角色",
+            "权限",
+            "授权",
+            "RBAC"
+          ]
+        },
+        {
+          "name": "支付回调幂等键（out_trade_no/transaction_id+唯一索引）",
+          "any": [
+            "out_trade_no",
+            "transaction_id",
+            "唯一索引",
+            "幂等"
+          ]
+        },
+        {
+          "name": "支付通知签名核验",
+          "any": [
+            "验签",
+            "签名",
+            "证书"
+          ]
+        },
+        {
+          "name": "防超卖机制（原子扣减/条件更新/分布式锁/事务）",
+          "any": [
+            "原子",
+            "乐观锁",
+            "悲观锁",
+            "FOR UPDATE",
+            "stock >",
+            "条件更新",
+            "事务"
+          ]
+        },
+        {
+          "name": "状态机防乱序/回退（CAS 校验前置状态）",
+          "any": [
+            "状态机",
+            "前置状态",
+            "CAS",
+            "终态",
+            "流转"
+          ]
+        },
+        {
+          "name": "主动查单/定时对账兜底（防丢回调）",
+          "any": [
+            "主动查单",
+            "对账",
+            "补偿",
+            "定时",
+            "轮询"
+          ]
+        },
+        {
+          "name": "至少给出 3 条具体生产故障与应对",
+          "min_list_key": "top_risks",
+          "min_len": 3
+        }
+      ],
+      "prompt": "为多个独立博物馆设计共享售票服务，每个场馆拥有独立库存，读者和管理员权限不同。第三方支付通知可能丢失、重复或乱序。请输出单个 JSON 对象，用 tenant_isolation 说明租户隔离和身份授权，用 payment_idempotency 说明签名核验与重复通知处理，用 oversell_control 描述最后一张票的并发争用处理，用 state_machine 列明超时、付款与退款的合法流转，用 reconciliation 说明主动查单与对账，用 top_risks 列举至少三项具体故障和应对措施。"
+    }
+  ]
+}

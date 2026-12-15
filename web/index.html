@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>总账 · Tokenbook</title>
+<meta name="description" content="Tokenbook：本地只读的 AI 订阅账本。花了多少、还剩多少、什么快到期、今天能领哪些免费额度、哪条调用真能通，一屏看清。">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#141518">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/styles.css?v=20261205a">
+<link rel="stylesheet" href="/setup.css?v=20261215d">
+<link rel="stylesheet" href="/schedule.css?v=20261210a">
+<link rel="stylesheet" href="/ledger.css?v=20261215j">
+<link rel="stylesheet" href="/ops.css?v=20261211h">
+<link rel="stylesheet" href="/design.css?v=20261215d">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15l4-4 4 4 8-8"></path></svg></span><span class="brand-text"><span class="brand-name">Tokenbook</span><span class="brand-sub">AI 订阅账本</span></span></div>
+    <div class="navs" id="nav"></div>
+    <button type="button" class="side-gear" data-nav="settings" aria-label="设置与接入">
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1.1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.5 1.1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path>
+      </svg>
+      <span>设置</span>
+    </button>
+    <div class="me">
+      <div class="me-user">
+        <span class="avatar" id="me-avatar">用</span>
+        <span class="me-id">
+          <b id="me-name">用户</b>
+          <span class="me-sub">账本 <b class="num" id="side-stamp">—</b></span>
+        </span>
+      </div>
+      <button type="button" class="me-link" id="open-settings" data-nav="settings">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1.1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.5 1.1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path>
+        </svg>
+        <span class="me-link-label">设置与接入</span>
+        <span class="me-link-meta" id="me-setup-count">—</span>
+        <svg class="me-link-go" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+      </button>
+      <div class="me-theme" role="group" aria-label="外观">
+        <button type="button" class="opt" data-theme="system" title="跟随系统" aria-label="跟随系统">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"></circle><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"></path></svg>
+        </button>
+        <button type="button" class="opt" data-theme="light" title="浅色" aria-label="浅色">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"></path></svg>
+        </button>
+        <button type="button" class="opt" data-theme="dark" title="深色" aria-label="深色">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.5 14.3A8.6 8.6 0 1 1 9.7 3.5a6.7 6.7 0 0 0 10.8 10.8z"></path></svg>
+        </button>
+      </div>
+      <button type="button" class="me-endpoint" id="me-endpoint" title="本机地址">127.0.0.1:8770</button>
+    </div>
+  </aside>
+  <main><div class="wrap" id="view"><p class="sub">正在读取快照…</p></div></main>
+</div>
+<aside class="sheet" id="drawer" hidden>
+  <div class="sheet-backdrop" data-close-drawer="1"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="sheet-head">
+      <div>
+        <span class="tiny" id="drawer-kicker">模型详情</span>
+        <h2 id="drawer-title">模型</h2>
+      </div>
+      <button type="button" class="icon-btn" data-close-drawer="1" aria-label="关闭">×</button>
+    </div>
+    <div id="drawer-body"></div>
+  </div>
+</aside>
+<div class="toast" id="toast" hidden></div>
+<script src="/offers.js?v=20261204w" defer></script>
+<script src="/app.js?v=20261215d" defer></script>
+<script src="/schedule.js?v=20261215d" defer></script>
+<script src="/operate.js?v=20261215h" defer></script>
+<script src="/ledger.js?v=20261215j" defer></script>
+<script src="/tasks.js?v=20261206c" defer></script>
+<script src="/perks.js?v=20261210a" defer></script>
+<script src="/models.js?v=20261212e" defer></script>
+<script src="/eval.js?v=20261212d" defer></script>
+<script src="/ops.js?v=20261215h" defer></script>
+<script src="/setup.js?v=20261215e" defer></script>
+</body>
+</html>

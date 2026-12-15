@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  小时级额度采集（web + cli，只用规则、不截图、不弹登录窗）。
+  由 tools/collector/install_schedule.sh 渲染后安装到 ~/Library/LaunchAgents/。
+  占位符：/PATH/TO/model-management、/Users/YOU
+
+  每小时一次：额度会变（用掉、重置），所以值得看；
+  账单和订阅不在这里跑——它们只有买东西那天才变，放慢档。
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.tokenbook.collect-hourly</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/PATH/TO/model-management/tools/collector/run_interval.sh</string>
+    <string>hourly</string>
+  </array>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/Users/YOU/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key>
+    <string>/Users/YOU</string>
+    <key>GIT_TERMINAL_PROMPT</key>
+    <string>0</string>
+  </dict>
+
+  <!-- 从「上一轮开始」算 60 分钟窗口（run_interval.sh 里留 5 分钟余量）。 -->
+  <key>StartInterval</key>
+  <integer>3600</integer>
+
+  <!-- 错过的整点不补跑一串：睡醒后只跑一回，剩下的等下一个整点。 -->
+  <key>RunAtLoad</key>
+  <false/>
+
+  <!-- 后台低优先级：别和前台编译、视频会议抢 CPU。 -->
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>Nice</key>
+  <integer>10</integer>
+
+  <key>StandardOutPath</key>
+  <string>/Users/YOU/Library/Logs/tokenbook/collector.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/YOU/Library/Logs/tokenbook/collector.log</string>
+</dict>
+</plist>

@@ -1,0 +1,61 @@
+{
+  "schema": "model-management-canonical/v1",
+  "raw_snapshot_sha256": "7a40fe7d287bb4cf91f71b268d5edab063829720262297528397b37fca168328",
+  "counts": {
+    "raw_records": 2,
+    "unique_models": 1,
+    "source_offerings": 2,
+    "reference_records": 0,
+    "covered_raw_records": 2
+  },
+  "identity_policy": "示例目录",
+  "uncertain_aliases": [],
+  "references": [],
+  "record_mapping": {
+    "demo-record-1": [
+      "demo-canvas"
+    ],
+    "demo-record-2": [
+      "demo-canvas"
+    ]
+  },
+  "models": [
+    {
+      "id": "demo-canvas",
+      "name": "Example Canvas",
+      "capabilities": [
+        "图片生成"
+      ],
+      "offerings": [
+        {
+          "id": "demo-source-1",
+          "record_id": "demo-record-1",
+          "provider": "Example Cloud 1",
+          "model_id": "demo-canvas",
+          "channel_ids": [
+            "demo-channel-1"
+          ],
+          "pool_id": "demo-pool-1",
+          "auth_status": [],
+          "run_status": "待授权",
+          "status": "待授权",
+          "record_name": "Example Canvas"
+        },
+        {
+          "id": "demo-source-2",
+          "record_id": "demo-record-2",
+          "provider": "Example Cloud 2",
+          "model_id": "demo-canvas",
+          "channel_ids": [
+            "demo-channel-2"
+          ],
+          "pool_id": "demo-pool-2",
+          "auth_status": [],
+          "run_status": "待授权",
+          "status": "待授权",
+          "record_name": "Example Canvas"
+        }
+      ]
+    }
+  ]
+}

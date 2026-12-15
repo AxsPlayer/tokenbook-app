@@ -1,0 +1,75 @@
+{
+  "schema": "model-management-software/v1",
+  "as_of": "example:-90m",
+  "honesty": "这是仓库自带的示例软件清单，不是某台机器的真实安装快照。状态也是演示：已安装、未登录、已连接，用来展示界面里的不同标签。",
+  "items": [
+    {
+      "id": "example-desktop",
+      "name": "Example Desktop",
+      "product": "Example App",
+      "kind": "桌面客户端",
+      "machine": "example-host",
+      "status": "已安装 · 已登录",
+      "command": "example-app",
+      "version": "1.0.0",
+      "account": "demo@example.com",
+      "manage_label": "示例账户页",
+      "manage_url": "https://example.com/account",
+      "billing_id": "example-grok",
+      "capabilities": [
+        "文本大模型"
+      ]
+    },
+    {
+      "id": "example-cli",
+      "name": "Example CLI",
+      "product": "Example CLI",
+      "kind": "CLI",
+      "machine": "example-host",
+      "status": "已安装",
+      "command": "example-cli",
+      "version": "1.0.0",
+      "account": "demo@example.com",
+      "manage_label": "示例 CLI 说明",
+      "manage_url": "https://example.com/cli",
+      "billing_id": "example-devin",
+      "capabilities": [
+        "文本大模型"
+      ]
+    },
+    {
+      "id": "example-mcp",
+      "name": "Example Cloud MCP",
+      "product": "Example MCP",
+      "kind": "云MCP",
+      "machine": "example-host",
+      "status": "已连接",
+      "command": "example-mcp",
+      "version": "1.0.0",
+      "account": "demo@example.com",
+      "manage_label": "示例 MCP 说明",
+      "manage_url": "https://example.com/mcp",
+      "billing_id": "example-libtv",
+      "capabilities": [
+        "视频"
+      ]
+    },
+    {
+      "id": "example-api",
+      "name": "Example Local API",
+      "product": "Example API",
+      "kind": "本地API",
+      "machine": "example-host",
+      "status": "已安装 · 未登录",
+      "command": "example-api",
+      "version": "1.0.0",
+      "account": "demo@example.com",
+      "manage_label": "示例 API 说明",
+      "manage_url": "https://example.com/api",
+      "billing_id": "example-router",
+      "capabilities": [
+        "文本大模型"
+      ]
+    }
+  ]
+}

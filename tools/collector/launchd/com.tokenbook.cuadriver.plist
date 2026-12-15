@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  cua-driver 常驻任务（桌面通道的底座）。
+  由 tools/collector/install_driver_agent.sh 渲染后安装到 ~/Library/LaunchAgents/。
+  占位符：/Users/YOU
+
+  为什么需要它：Grok Bot / 剪映 / YouNavi 三个账户靠 cua-driver 读本机 App 窗口。
+  驱动没起时，采集器会把这三个账户全判成「app not running」——App 明明开着，
+  但那一轮就是空的。原来靠人工起，重启一次机器就静默失效一整天。
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.tokenbook.cuadriver</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/YOU/.local/bin/cua-driver</string>
+    <string>serve</string>
+  </array>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/Users/YOU/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key>
+    <string>/Users/YOU</string>
+  </dict>
+
+  <!-- 登录就起，并且在异常退出后自动拉起（正常 stop 不算异常，不会反复重启）。
+       不用 KeepAlive=true：那样手动停也会被立刻拉起来，排障时没法让它停下。 -->
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+
+  <!-- 崩溃重启最多 10 秒一次。没有这个限速，socket 冲突这类「一启动就退出」的
+       故障会变成每秒一次的重启风暴，日志几秒钟就滚没了。 -->
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+
+  <!-- 需要读别的 App 的窗口，按交互型进程对待，别让系统把它当后台任务降频。 -->
+  <key>ProcessType</key>
+  <string>Interactive</string>
+
+  <key>StandardOutPath</key>
+  <string>/Users/YOU/Library/Logs/tokenbook/cuadriver.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/YOU/Library/Logs/tokenbook/cuadriver.log</string>
+</dict>
+</plist>

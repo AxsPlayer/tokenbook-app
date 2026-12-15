@@ -1,0 +1,431 @@
+/* 定时任务监控页。沿用工作台的纸面/炭黑、朱红、等宽数字，不引入第二套语言。
+   曲线用 SVG 画：这一页的横轴是时间、纵轴是次数，没有交互式的缩放需求，
+   为一张图引图表库不值得。 */
+
+.sc-page { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.sc-card code, .sc-card p { overflow-wrap: anywhere; }
+
+.sc-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 24px;
+  padding: 24px 26px; display: flex; flex-direction: column; gap: 16px; min-width: 0;
+}
+.sc-card-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 24px; }
+.sc-card-head h2 { margin: 6px 0 0; font-size: 20px; line-height: 1.35; letter-spacing: -.01em; }
+.sc-card-head p { margin: 4px 0 0; max-width: 76ch; }
+.sc-kicker { color: var(--red); font: 700 10px/1.4 var(--font-num); letter-spacing: .16em; text-transform: uppercase; }
+
+/* 顶部四个数：任务数 / 执行次数 / 失败 / 下次触发 */
+/* 这一页没有 lead 段落撑开左栏，标题在 1400 宽下只差十几像素就折行，
+   而折在「定/时」中间最难读。字号略降一档，剩下的交给 balance 兜底。 */
+.sc-page .overview-heading h1 { font-size: clamp(30px, 2.9vw, 44px); text-wrap: balance; }
+.sc-signals a.is-bad b { color: var(--red); }
+.sc-signals .sc-next-num { font-size: 15px; font-family: var(--font-num); letter-spacing: -.01em; padding-top: 4px; }
+
+/* 失败面板：只在真的有失败时出现，红边是靠左一道 3px 的竖条，不是整块红底 */
+.sc-fail-card { box-shadow: inset 3px 0 0 var(--red); }
+.sc-fail-card h2 { color: var(--red); }
+/* 失败是历史，状态是现在。全恢复了就整块换绿边、标题褪成墨色：
+   红边 + 红字是「现在有事」的信号，留着它，人只会以为还没修好。 */
+.sc-fail-card.is-healed { box-shadow: inset 3px 0 0 var(--green); }
+.sc-fail-card.is-healed h2 { color: var(--ink); }
+.sc-fail-card h2 .sc-all-ok { font-style: normal; font-weight: 500; font-size: 13px; color: var(--green); margin-left: 10px; letter-spacing: 0; }
+.sc-fail-meta { color: var(--muted); font: 12px/1.4 var(--font-body); }
+.sc-fail-list { display: flex; flex-direction: column; }
+.sc-fail-row {
+  display: grid; grid-template-columns: 172px minmax(0, 1fr) auto; gap: 16px; align-items: center;
+  padding: 12px 6px; border: 0; border-top: 1px solid var(--line); background: transparent;
+  text-align: left; color: inherit; border-radius: 10px; width: 100%; transition: background .14s ease;
+}
+.sc-fail-row:hover { background: var(--red-tint); }
+.sc-fail-row.is-healed:hover { background: var(--sunken); }
+.sc-fail-when { display: flex; flex-direction: column; gap: 1px; font: 600 13px/1.3 var(--font-num); font-variant-numeric: tabular-nums; }
+.sc-fail-when small { font: 400 11px/1.3 var(--font-body); color: var(--muted); }
+.sc-fail-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sc-fail-name b { font-size: 14px; }
+.sc-fail-name small { color: var(--muted); font-size: 12px; }
+.sc-fail-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sc-fail-title b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 恢复标记做成胶囊：它回答的是「现在还要不要管」，得比灰色小字先被看见。 */
+/* 失败行上的项目名：灰胶囊。它是定位用的坐标，不该比「已恢复」更抢眼。 */
+.sc-fail-proj {
+  flex: 0 0 auto; font-style: normal; display: inline-flex; align-items: center;
+  padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line);
+  color: var(--muted); font: 600 10.5px/1.7 var(--font-body); white-space: nowrap;
+}
+.sc-heal-pill {
+  flex: 0 0 auto; font-style: normal; display: inline-flex; align-items: center;
+  padding: 1px 8px; border-radius: 999px; background: var(--green-tint); color: var(--green);
+  font: 600 10.5px/1.7 var(--font-body); letter-spacing: .01em;
+}
+/* 失败原因：日志里那句真正的错误。等宽、单行截断，悬停看全文。
+   它是这一行里信息量最大的东西，所以比任务名之外的一切都亮。 */
+.sc-fail-reason {
+  display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 500 12px/1.5 var(--font-num); color: var(--ink); opacity: .82;
+  padding: 2px 8px; margin-top: 2px; border-radius: 6px; background: var(--sunken);
+  border: 1px solid var(--line); max-width: 100%;
+}
+.sc-fail-row.is-healed .sc-fail-reason { color: var(--muted); opacity: 1; }
+/* 同一任务失败了多少次：数字胶囊，跟项目名同级 */
+.sc-fail-count {
+  flex: 0 0 auto; font-style: normal; padding: 1px 8px; border-radius: 999px;
+  background: var(--sunken); color: var(--sub); font: 600 10.5px/1.7 var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+/* 崩溃循环：整行左边一道红，胶囊实底红。它比「连续失败」更急——服务根本起不来。 */
+.sc-loop-pill {
+  flex: 0 0 auto; font-style: normal; padding: 1px 8px; border-radius: 999px;
+  background: var(--red); color: #fff; font: 700 10.5px/1.7 var(--font-body); letter-spacing: .02em;
+}
+.sc-fail-row.is-loop { box-shadow: inset 3px 0 0 var(--red); }
+.sc-fail-card h2 .sc-sub-ok { font-style: normal; font-weight: 500; font-size: 13px; color: var(--muted); margin-left: 10px; letter-spacing: 0; }
+.sc-fail-go { color: var(--red); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.sc-fail-row.is-healed .sc-fail-go { color: var(--muted); font-weight: 500; }
+.sc-more {
+  align-self: flex-start; border: 1px solid var(--line-strong); background: var(--surface);
+  color: var(--sub); border-radius: 999px; min-height: 32px; padding: 0 14px; font-size: 12px;
+}
+.sc-more:hover { background: var(--sunken); color: var(--ink); }
+
+/* 曲线 */
+.sc-chart-card { padding-bottom: 18px; }
+.sc-range { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunken); }
+.sc-range button {
+  min-height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent;
+  color: var(--muted); font-size: 12.5px; font-weight: 500;
+}
+.sc-range button:disabled { opacity: .35; }
+.sc-range button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+.sc-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.sc-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 5; }
+.sc-base { stroke: var(--line-strong); stroke-width: 1; }
+.sc-axis { fill: var(--muted); font: 500 10.5px var(--font-num); font-variant-numeric: tabular-nums; }
+.sc-axis.is-now { fill: var(--ink); font-weight: 700; }
+.sc-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.sc-line-dim { stroke-width: 1.6; opacity: .75; }
+.sc-fail-tick { fill: var(--red); opacity: .9; }
+.sc-fail-tick:hover { opacity: 1; }
+.sc-hit { transition: fill .12s ease; }
+.sc-hit:hover { fill: color-mix(in srgb, var(--ink) 6%, transparent); }
+.sc-peak rect { fill: var(--sunken); stroke: var(--line); }
+.sc-peak text { fill: var(--sub); font: 600 10px var(--font-num); }
+.sc-dot-ok { fill: var(--ink); opacity: .6; }
+.sc-dot-fail { fill: var(--red); }
+
+.sc-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 18px; padding-top: 2px; }
+.sc-legend span { display: inline-flex; align-items: center; gap: 7px; color: var(--sub); font-size: 12px; }
+.sc-legend i { width: 14px; height: 3px; border-radius: 2px; background: var(--ink); display: inline-block; }
+.sc-legend i.is-fail { background: var(--red); }
+.sc-legend-note { margin-left: auto; color: var(--muted); font-size: 11px; }
+
+/* 任务清单 */
+.sc-list-head { align-items: flex-start; }
+.sc-chips { justify-content: flex-end; }
+.sc-chips .chip { min-height: 32px; font-size: 12.5px; padding: 0 12px; }
+.sc-table { display: flex; flex-direction: column; }
+.sc-head, .sc-row {
+  display: grid;
+  grid-template-columns: minmax(200px, 2.1fr) minmax(150px, 1.5fr) minmax(140px, 1.25fr) 112px 104px 96px 128px;
+  gap: 16px; align-items: center;
+}
+.sc-head {
+  padding: 0 14px 8px; border-bottom: 1px solid var(--line);
+  color: var(--muted); font-size: 10.5px; letter-spacing: .04em;
+}
+.sc-row {
+  border: 0; border-bottom: 1px solid var(--line); background: transparent; color: inherit;
+  text-align: left; padding: 11px 14px; width: 100%; border-radius: 10px; cursor: pointer;
+  transition: background .14s ease;
+}
+.sc-row:hover { background: var(--sunken); }
+.sc-row:last-child { border-bottom: 0; }
+.sc-row.is-bad { box-shadow: inset 2px 0 0 var(--red); }
+
+/* 项目块：一份代码 / 一个产品。块之间是真隔离——各带边框与页头，
+   因为「A 产品的备份」和「B 产品的采集」没有任何关系，混在一片里
+   只会让人以为是同一套东西的两步。 */
+.sc-proj {
+  border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+  margin-top: 14px; background: var(--surface);
+}
+.sc-proj:first-of-type { margin-top: 10px; }
+.sc-proj-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px;
+  padding: 12px 14px;
+  /* 比子模块带再深一档：三级灰阶从这往下递减（页头 → 子模块 → 白底行），
+     只用深浅就能读出「这是两层的标题」。sunken 留给子模块用。 */
+  background: color-mix(in srgb, var(--ink) 10%, var(--surface));
+  border-bottom: 1px solid var(--line); border-radius: 15px 15px 0 0;
+}
+.sc-proj-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.sc-proj-title .sc-repo { margin-left: 0; }
+/* 项目名与子模块名之间留 2px 的字号台阶（16 / 14）：只靠底色的深浅，
+   扫清单时两级标题几乎一样重，读不出「这块属于上面那块」。 */
+.sc-proj-title h3 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
+.sc-proj-title small { flex-basis: 100%; font: 400 11.5px/1.5 var(--font-body); color: var(--muted); }
+.sc-proj-stat {
+  margin-left: auto; color: var(--muted); font: 11.5px/1.4 var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+/* 现在还有任务没好：只把项目名和左边一道竖条变红，不整块刷底色。
+   红是「要你管」，不是「这一块的主题色」。 */
+.sc-proj.is-bad { border-color: color-mix(in srgb, var(--red) 22%, var(--line)); box-shadow: inset 3px 0 0 var(--red); }
+.sc-proj.is-bad .sc-proj-title h3 { color: var(--red); }
+.sc-proj.is-bad .sc-proj-stat b { color: var(--red); }
+
+/* 子模块头：项目内部的第二层。原来只是 12.5px 的加粗灰字，紧贴第一行任务，
+   扫过去分不清「这是小标题」还是「一行字」。
+   现在做成三级灰阶：卡片白 → 子模块浅灰 → 项目页头再深一档，
+   深浅本身就是层级。再加名字前一道竖标、名字回到墨色，标题感才立住。
+   不缩进内容：表格六列的头在卡外，行一缩进，列就对不齐了。 */
+.sc-mod-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  padding: 12px 14px 11px;
+  /* 和项目页头同一种混法，只是掺得少：两档都跟着主题走，
+     深色主题下才不会出现「页头 #2A2728、子模块 #252223」这种几乎同色。 */
+  background: color-mix(in srgb, var(--ink) 5%, var(--surface));
+  border-top: 1px solid var(--line);
+}
+/* 紧接项目页头的第一块：页头自己已经有下边线，再加一道就是双线。 */
+.sc-proj-head + .sc-mod .sc-mod-head { border-top: 0; }
+.sc-mod-name {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 14px; font-weight: 700; color: var(--ink); letter-spacing: -.005em;
+}
+/* 名字前那道竖标：十三像素高一条，比加粗更早被眼睛抓到，
+   又不至于像项目页头那样整块变色抢戏。 */
+.sc-mod-name::before {
+  content: ""; flex: 0 0 auto; width: 3px; height: 14px; border-radius: 1px;
+  background: color-mix(in srgb, var(--ink) 52%, transparent);
+}
+.sc-mod-note { font: 400 11.5px/1.5 var(--font-body); color: var(--muted); min-width: 0; }
+.sc-mod-stat {
+  margin-left: auto; color: var(--sub); font: 11.5px/1.4 var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+.sc-mod.is-bad .sc-mod-name { color: var(--red); }
+.sc-mod.is-bad .sc-mod-name::before { background: var(--red); }
+.sc-mod.is-bad .sc-mod-stat b { color: var(--red); }
+/* 分类标题上的仓库链接：不占一行，点开就是 GitHub。中性色，红色留给失败。 */
+.sc-repo {
+  display: inline-flex; align-items: center; gap: 4px; margin-left: 8px;
+  vertical-align: 2px; padding: 2px 9px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--sub);
+  font: 600 11.5px/1.35 var(--font-num); text-decoration: none; white-space: nowrap;
+  transition: color .14s ease, border-color .14s ease;
+}
+.sc-repo:hover { color: var(--ink); border-color: var(--line-strong); }
+/* 没进任何仓库的本机脚本：虚线边、不上链接色，别让人以为点得开。 */
+.sc-repo.is-local { border-style: dashed; color: var(--muted); background: transparent; }
+.sc-repo.is-local:hover { color: var(--muted); border-color: var(--line); }
+/* 行内的仓库标注：只在同一组横跨多个仓库时出现，告诉人这条代码在哪。
+   不是链接（行本身是按钮，嵌链接会变成两层点击），完整地址放在悬停和抽屉里。 */
+.sc-job-meta { display: flex; align-items: center; gap: 6px; }
+.sc-job-repo {
+  padding: 0 6px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--sub);
+  font: 600 10px/1.5 var(--font-num); letter-spacing: .01em;
+}
+.sc-job-repo.is-local { border-style: dashed; color: var(--muted); background: transparent; }
+.sc-repo svg, .sc-link svg { opacity: .5; margin-left: 3px; }
+.sc-repo:hover svg, .sc-link:hover svg { opacity: 1; }
+.sc-link { display: inline-flex; align-items: center; color: var(--sub); text-decoration: none; font-family: var(--font-num); border-bottom: 1px solid var(--line-strong); }
+.sc-link:hover { color: var(--ink); border-bottom-color: var(--ink); }
+/* 「N 次失败」是 24 小时里的历史，不是现在的状态。任务修好了就别用红字继续喊，
+   否则每次打开这一页都像刚出事。红只留给「现在还没好」。 */
+.sc-proj-stat b, .sc-mod-stat b { font-weight: 700; }
+.sc-proj-fold {
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--sub);
+  border-radius: 999px; height: 24px; padding: 0 11px; font-size: 11.5px; cursor: pointer;
+  transition: background .14s ease, color .14s ease;
+}
+.sc-proj-fold:hover { background: var(--sunken); color: var(--ink); }
+/* 折叠起来的项目块后面直接跟脚注，留一点呼吸。 */
+.sc-proj:last-child { margin-bottom: 6px; }
+
+.sc-job { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sc-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.sc-dot.is-ok { background: var(--green); }
+.sc-dot.is-fail { background: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 14%, transparent); }
+.sc-dot.is-warn { background: var(--amber); }
+.sc-dot.is-run { background: var(--green); animation: live-pulse 1.7s ease-out infinite; }
+.sc-dot.is-idle { background: var(--line-strong); }
+.sc-job-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.sc-job-text b { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-job-text small { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-plan { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sc-plan b { font-size: 12.5px; font-weight: 600; line-height: 1.45; }
+.sc-clock { color: var(--muted); font-size: 10.5px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+/* 端口用等宽数字：127.0.0.1:8770 里的点和冒号在比例字体里会挤成一坨。 */
+.sc-listen { font-family: var(--font-num); white-space: nowrap; letter-spacing: .01em; }
+.sc-last, .sc-next { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.sc-last b, .sc-next b { font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sc-last span, .sc-next span { color: var(--muted); font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-last b.is-muted, .sc-next b.is-muted { color: var(--muted); font-weight: 500; }
+.sc-runs { display: flex; align-items: center; gap: 8px; }
+.sc-runs > b { font: 600 13px var(--font-num); font-variant-numeric: tabular-nums; }
+.sc-runs > span { color: var(--muted); font-size: 10px; white-space: nowrap; }
+.sc-runs > span.is-fail { color: var(--red); font-weight: 700; }
+.sc-spark { display: inline-flex; align-items: flex-end; gap: 1px; height: 18px; width: 38px; flex: 0 0 auto; }
+.sc-spark i { width: 2px; border-radius: 1px; background: var(--ink); opacity: .55; display: block; }
+.sc-spark i.is-zero { background: var(--line-strong); opacity: .5; }
+.sc-spark i.is-fail { background: var(--red); opacity: .85; }
+.sc-spark.is-empty { color: var(--muted); font-size: 12px; width: auto; }
+.sc-state { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.sc-state i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.sc-state.is-ok { color: var(--green); }
+.sc-state.is-fail { color: var(--red); }
+.sc-state.is-warn { color: var(--amber); }
+.sc-state.is-run { color: var(--green); }
+.sc-state.is-idle { color: var(--muted); }
+
+.sc-empty { padding: 12px 0; }
+/* 第三方软件默认不出现在清单里。这一行是它唯一的痕迹：数量、失败数、展开入口。
+   不写这一行就等于悄悄少报任务，比列表乱更糟。 */
+.sc-hidden-note {
+  margin: 14px 0 4px; padding-top: 10px; border-top: 1px dashed var(--line);
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px;
+}
+.sc-hidden-note b { color: var(--red); }
+/* 元数据状态：一句说明，不是错误页。左侧一道细线跟正文区分开，
+   不抢「任务清单」的注意力，也不会被当成又一个告警卡片。 */
+.sc-meta-note {
+  margin: 0 0 18px; padding: 12px 15px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--sunken);
+  color: var(--sub); font-size: 12.5px; line-height: 1.75;
+}
+.sc-meta-note.is-warn {
+  border-color: color-mix(in srgb, var(--amber) 34%, var(--line));
+  background: var(--amber-tint);
+}
+.sc-meta-note b { color: var(--ink); font-weight: 600; }
+.sc-meta-note code {
+  font: 500 12px/1.5 var(--font-num);
+  padding: 1px 6px; border-radius: 5px;
+  background: var(--surface); border: 1px solid var(--line); color: var(--ink);
+}
+.sc-inline-link {
+  border: 0; background: transparent; color: var(--red); font: 600 11.5px/1.4 var(--font-body);
+  padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+}
+.sc-inline-link:hover { color: var(--ink); }
+
+/* 抽屉 */
+.sc-detail { display: flex; flex-direction: column; gap: 18px; }
+.sc-detail-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.sc-detail-nums { display: flex; gap: 22px; }
+.sc-detail-nums span { display: flex; flex-direction: column; gap: 1px; }
+.sc-detail-nums b { font-size: 19px; line-height: 1.2; }
+.sc-detail-nums small { color: var(--muted); font-size: 10.5px; }
+.sc-detail-warn { margin: 0; padding: 9px 12px; border-radius: 10px; background: var(--amber-tint); color: var(--amber); font-size: 12.5px; }
+.sc-detail-block { display: flex; flex-direction: column; gap: 8px; }
+.sc-detail-block h3 { margin: 0; font-size: 13px; display: flex; align-items: baseline; gap: 8px; }
+.sc-dur-svg { width: 100%; height: auto; }
+.sc-events { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.sc-ev { display: grid; grid-template-columns: 12px 116px 44px minmax(0, 1fr); gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+.sc-ev:last-child { border-bottom: 0; }
+.sc-ev i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.sc-ev.is-ok i { background: var(--green); }
+.sc-ev.is-fail i { background: var(--red); }
+.sc-ev.is-warn i { background: var(--amber); }
+.sc-ev-t { font-family: var(--font-num); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.sc-ev-s { color: var(--sub); }
+.sc-ev.is-fail .sc-ev-s { color: var(--red); font-weight: 700; }
+.sc-ev-d { color: var(--muted); font-size: 11.5px; }
+.sc-log {
+  margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--sunken); color: var(--sub);
+  font: 11.5px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; max-height: 260px; overflow: auto;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.sc-log-more summary { cursor: pointer; color: var(--sub); font-size: 12px; }
+.sc-detail code { font-size: 11.5px; overflow-wrap: anywhere; }
+.sc-fact-note { display: block; margin-top: 2px; color: var(--muted); font-size: 11.5px; }
+/* 「它在做什么」是一句话，不是一行字段：给它行高，别跟下面的命令挤成一坨。 */
+.sc-desc { display: inline-block; max-width: 46ch; font-size: 13.5px; line-height: 1.6; overflow-wrap: anywhere; }
+/* 一行里塞了三个没有空格的绝对路径，窄屏会把整页撑宽 70px。 */
+
+/* 载入骨架 */
+.sc-skeleton { display: flex; flex-direction: column; gap: 10px; }
+.sc-skeleton span { height: 14px; border-radius: 6px; background: var(--sunken); animation: sc-pulse 1.4s ease-in-out infinite; }
+.sc-skeleton span:nth-child(1) { width: 42%; }
+.sc-skeleton span:nth-child(2) { width: 72%; }
+.sc-skeleton span:nth-child(3) { width: 58%; }
+@keyframes sc-pulse { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+
+.nav-badge { margin-left: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-dot.is-run { animation: none; }
+  .sc-skeleton span { animation: none; }
+}
+
+@media (max-width: 1180px) {
+  .sc-head, .sc-row {
+    grid-template-columns: minmax(180px, 1.8fr) minmax(140px, 1.3fr) minmax(120px, 1fr) 88px 84px 112px;
+  }
+  .sc-head span:nth-child(5), .sc-row .sc-next { display: none; }
+}
+@media (max-width: 900px) {
+  .sc-card { padding: 20px 18px; border-radius: 20px; }
+  .sc-head { display: none; }
+  .sc-row {
+    grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 13px 12px;
+  }
+  .sc-job { grid-column: 1 / 2; }
+  /* 状态钉在第一行右侧：不写 grid-row 的话，它会被后面的计划列挤到最后一行，
+     行尾挂一个孤零零的「成功」，扫十条要花十次眼球往返。 */
+  .sc-status { grid-column: 2 / 3; grid-row: 1; justify-self: end; }
+  .sc-plan { grid-column: 1 / -1; }
+  .sc-last { grid-column: 1 / 2; }
+  .sc-runs { grid-column: 2 / 3; justify-self: end; }
+  .sc-next { display: none; }
+  /* 只留数字「4」没人知道是四次还是四秒；单位跟数字一起留着。 */
+  .sc-runs > span { font-size: 10.5px; }
+  .sc-fail-row { grid-template-columns: 1fr auto; gap: 6px 12px; }
+  .sc-fail-when { grid-column: 1 / -1; flex-direction: row; gap: 8px; align-items: baseline; }
+  .sc-fail-go { display: none; }
+  .sc-chips { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; width: 100%; }
+  /* 窄屏：项目页头的说明与统计各占一行，仓库胶囊允许换行——
+     它们挤在同一行时会把项目名压成「人生教练 · Te…」。 */
+  .sc-proj-head { padding: 11px 12px; gap: 4px 8px; }
+  .sc-proj-title small { flex-basis: 100%; }
+  .sc-proj-stat { margin-left: 0; width: 100%; }
+  .sc-mod-head { padding: 11px 12px 9px; }
+  /* 子模块名与统计同一行，说明掉到第二行：三行一个模块头会把清单撑得很长，
+     而统计是「这块有多大」的次要信息，跟名字并列就够。 */
+  .sc-mod-note { order: 3; flex-basis: 100%; font-size: 11px; }
+  .sc-mod-stat { margin-left: auto; width: auto; font-size: 11px; }
+  .sc-signals { width: 100%; }
+  .sc-signals a { flex: 1 1 0; min-width: 0; padding: 11px 12px; }
+  .sc-signals .sc-next-num { font-size: 13px; }
+  .sc-legend-note { margin-left: 0; width: 100%; }
+}
+@media (max-width: 560px) {
+  .sc-signals { display: grid; grid-template-columns: 1fr 1fr; }
+  .sc-signals a { border-right: 0; border-bottom: 1px solid var(--line); }
+  .sc-signals a:nth-child(odd) { border-right: 1px solid var(--line); }
+  .sc-signals a:nth-child(3), .sc-signals a:nth-child(4) { border-bottom: 0; }
+}
+@media (max-width: 640px) {
+  /* 移动端 SVG 被整体缩小，10.5 单位的字号落到屏幕上只有 5px，等于没有 */
+  .sc-svg .sc-axis { font-size: 15px; }
+  .sc-svg .sc-peak text { font-size: 13px; }
+  .sc-card-head h2 { font-size: 17px; }
+  .sc-fail-card h2 { font-size: 16px; }
+  .sc-detail-nums { gap: 14px; }
+  .sc-ev { grid-template-columns: 12px 100px minmax(0, 1fr); }
+  .sc-ev-s { display: none; }
+}
+
+/* 时区对照：北京时间是主数字，本机时间是旁注——只在两者不同时出现。 */
+.sc-tz-note { margin-left: 12px; padding-left: 12px; border-left: 1px solid var(--line); color: var(--muted); }
+.sc-signals .sc-local { display: block; margin-top: 2px; color: var(--muted); font: 500 11px/1.3 var(--font-num); font-variant-numeric: tabular-nums; }
+
+/* 行内操作：悬停或聚焦才露出，不抢眼；行本身仍可点开抽屉 */
+.sc-row { cursor: pointer; }
+.sc-row:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.sc-act { display: flex; justify-content: flex-end; gap: 6px; }
+.sc-act .tk-btn { opacity: 0; padding: 3px 11px; font-size: 12px; transition: opacity .12s; }
+.sc-row:hover .sc-act .tk-btn, .sc-row:focus-within .sc-act .tk-btn, .sc-act .tk-btn[disabled] { opacity: 1; }
+.tk-fold-btn { width: 100%; background: transparent; cursor: pointer; margin: 0 0 16px !important; text-align: left; }
+.tk-fold-btn:hover { border-color: var(--sub); color: var(--sub); }

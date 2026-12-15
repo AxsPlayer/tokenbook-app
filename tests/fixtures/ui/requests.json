@@ -1,0 +1,18 @@
+{
+  "requests": [
+    {
+      "id": "demo-request",
+      "type": "compare",
+      "model_id": "demo-record-1",
+      "model_name": "Example Canvas",
+      "route_id": "demo-route",
+      "route_name": "示例绘图",
+      "note": "比较示例图像",
+      "created_at": "2001-02-03T12:00:00+08:00",
+      "created_at_label": "2001-02-03 12:00 北京",
+      "status": "queued",
+      "executed": false,
+      "effects": "none"
+    }
+  ]
+}

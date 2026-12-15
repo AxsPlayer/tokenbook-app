@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  每日额度采集任务（示例）。
+  由 tools/collector/install_launchagent.sh 渲染后安装到 ~/Library/LaunchAgents/。
+  占位符：/PATH/TO/model-management、/Users/YOU
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.tokenbook.collect</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/PATH/TO/model-management/tools/collector/run_daily.sh</string>
+  </array>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/Users/YOU/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key>
+    <string>/Users/YOU</string>
+    <key>GIT_TERMINAL_PROMPT</key>
+    <string>0</string>
+  </dict>
+
+  <!-- 示例默认本机时区 13:00。请用 install_launchagent.sh 的 --at 参数改成你自己的本机钟点，不要手改这个模板。
+       注意：XML 注释里不能出现连续两个减号，写命令行示例会直接把 plist 弄坏。 -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>13</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+
+  <!-- 登录/加载时也跑一次：断电重启或系统更新重启后不用等到第二天 13:00。
+       重复采集由 run_daily.sh 的守门挡住（比「今天该采的采过没」，不比小时数）。 -->
+  <key>RunAtLoad</key>
+  <true/>
+
+  <key>StandardOutPath</key>
+  <string>/Users/YOU/Library/Logs/tokenbook/collector.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/YOU/Library/Logs/tokenbook/collector.log</string>
+</dict>
+</plist>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  服务端口守护（示例）。
+  先把占位符换成你的路径，写到 ~/Library/LaunchAgents/com.tokenbook.service-guard.plist，
+  再在本机终端运行 bash tools/load-service-guard.sh。不要直接改本仓库里的这份模板。
+  占位符：/PATH/TO/model-management、/Users/YOU
+  注意：XML 注释里不能出现连续两个减号。
+
+  每 3 分钟探一次固定端口，没在监听就拉起。默认守本工作台（8770），
+  额外服务清单写在 ~/.config/tokenbook/services.json。
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.tokenbook.service-guard</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/PATH/TO/model-management/tools/service-guard.sh</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/PATH/TO/model-management</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/Users/YOU/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key>
+    <string>/Users/YOU</string>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StartInterval</key>
+  <integer>180</integer>
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+
+  <key>StandardOutPath</key>
+  <string>/Users/YOU/Library/Logs/tokenbook/service-guard.out</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/YOU/Library/Logs/tokenbook/service-guard.out</string>
+</dict>
+</plist>

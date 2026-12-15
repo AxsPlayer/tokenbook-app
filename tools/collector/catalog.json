@@ -1,0 +1,404 @@
+{
+  "version": 1,
+  "updated": "2026-12-03",
+  "note": "内置支持的产品目录：有哪些产品可以接、各自从哪个通道读、需要先装什么。setup.py 用它生成 accounts.json；README 的支持矩阵也从这里来。id 必须与 rules.py 的 RULES 键一致；rule=false 表示没有内置解析规则，只能靠模型兜底或自学习。",
+  "kind_legend": {
+    "wallet": "充值余额：花完要充，看「还剩多少钱」",
+    "quota": "套餐额度：按周期重置或一次性到期的积分/百分比/流量",
+    "expiry": "只有到期日：没有余额可读，只提醒续费"
+  },
+  "channels": {
+    "web": {
+      "label": "网页",
+      "needs": [
+        "ego-browser"
+      ],
+      "login": "在 EgoLite 浏览器里登录该产品（不是 Chrome/Safari）",
+      "why": "用你自己的浏览器会话打开官网额度页，只读快照"
+    },
+    "cli": {
+      "label": "命令行",
+      "needs": [],
+      "login": "该 CLI 自己已登录（通常是 `xxx login` 跑过一次）",
+      "why": "调本机 CLI 静默读取，不弹窗、不抢焦点，数字最准"
+    },
+    "desktop": {
+      "label": "桌面 App",
+      "needs": [
+        "cua-driver"
+      ],
+      "login": "桌面 App 已安装并已登录",
+      "why": "读本机 App 窗口的辅助功能树；只有官网没有额度页时才用"
+    },
+    "bills": {
+      "label": "账单",
+      "needs": [
+        "ego-browser"
+      ],
+      "login": "同网页通道",
+      "why": "读真实付款记录，用来算「每个月到底花了多少」，不靠手填"
+    },
+    "subscriptions": {
+      "label": "订阅",
+      "needs": [
+        "ego-browser"
+      ],
+      "login": "同网页通道",
+      "why": "订阅制产品的续订日只写在账号订阅页，额度页永远不写"
+    }
+  },
+  "products": [
+    {
+      "id": "openrouter",
+      "name": "OpenRouter",
+      "kind": "wallet",
+      "unit": "美元",
+      "rule": true,
+      "web": {
+        "url": "https://openrouter.ai/settings/credits",
+        "hint": [
+          "credits",
+          "balance",
+          "$"
+        ]
+      },
+      "note": "预充值余额，用完就停。API 聚合网关里最常见的一个。"
+    },
+    {
+      "id": "workbuddy",
+      "name": "WorkBuddy",
+      "kind": "quota",
+      "unit": "积分",
+      "rule": true,
+      "web": {
+        "url": "https://www.codebuddy.cn/profile/plans-usage",
+        "hint": [
+          "积分",
+          "剩余",
+          "额度"
+        ]
+      },
+      "bills": {
+        "url": "https://www.codebuddy.cn/profile/billing",
+        "waitMs": 6000,
+        "bills": true,
+        "table": "table",
+        "pages": 3
+      },
+      "note": "积分按订阅周期重置；账单页一页 10 条，把 pages 调到你实际需要的页数。"
+    },
+    {
+      "id": "fish-audio",
+      "name": "Fish Audio",
+      "kind": "quota",
+      "unit": "积分",
+      "rule": true,
+      "web": {
+        "url": "https://fish.audio/zh-CN/app/billing/",
+        "hint": [
+          "额度",
+          "积分",
+          "剩余",
+          "重置"
+        ],
+        "waitFor": "剩余\\s*[\\d,]+\\s*积分",
+        "waitTimeout": 15000
+      },
+      "note": "页面数字是异步渲染的，waitFor 等「剩余 N 积分」出现再抓。"
+    },
+    {
+      "id": "minimax-api",
+      "name": "MiniMax 开放平台",
+      "kind": "wallet",
+      "unit": "元",
+      "rule": true,
+      "web": {
+        "url": "https://platform.minimax.cn/console/recharge-records",
+        "hint": [
+          "余额",
+          "钱包",
+          "充值"
+        ]
+      },
+      "note": "充值记录页顶部带账户余额。"
+    },
+    {
+      "id": "listenhub",
+      "name": "ListenHub",
+      "kind": "quota",
+      "unit": "积分",
+      "rule": true,
+      "web": {
+        "url": "https://listenhub.ai/zh/app/home",
+        "hint": [
+          "积分",
+          "credits"
+        ]
+      },
+      "note": "首页就有积分；没有独立额度页。"
+    },
+    {
+      "id": "openai-pending",
+      "name": "OpenAI · ChatGPT",
+      "kind": "quota",
+      "unit": "百分比",
+      "rule": true,
+      "web": {
+        "url": "https://chatgpt.com/settings/usage",
+        "hint": [
+          "usage",
+          "用量",
+          "限额",
+          "remaining",
+          "%",
+          "reset",
+          "重置"
+        ],
+        "waitFor": "每月使用限额|5-hour|5\\s*小时|Weekly limit|每周限额|剩余\\s*\\d|\\d+(?:\\.\\d+)?\\s*%\\s*(used|remaining|已用|剩余)",
+        "waitTimeout": 15000
+      },
+      "bills": {
+        "enabled": false,
+        "url": "https://chatgpt.com/#settings/Billing",
+        "waitMs": 6500,
+        "bills": true,
+        "scope": "chatgpt"
+      },
+      "note": "额度与网页订阅发票分别授权。通过应用商店购买的订阅请在原商店核对。"
+    },
+    {
+      "id": "grok-bot-ultra",
+      "name": "Grok Bot Ultra",
+      "kind": "quota",
+      "unit": "百分比",
+      "rule": true,
+      "web": {
+        "url": "https://grok.com/dashboard",
+        "hint": [
+          "usage",
+          "用量",
+          "Weekly",
+          "weekly",
+          "reset",
+          "%",
+          "credit",
+          "额度"
+        ],
+        "waitFor": "Weekly usage|每周用量|Additional usage|额外用量|\\d+(?:\\.\\d+)?\\s*%\\s*(used|已用)",
+        "waitTimeout": 15000
+      },
+      "bills": {
+        "url": "https://grok.com/dashboard/billing/invoices",
+        "waitMs": 7000,
+        "bills": true,
+        "table": "table",
+        "pages": 1
+      },
+      "note": "周用量 + 下次重置 + 额外积分；发票页有完整历史，只有 Paid 入账。"
+    },
+    {
+      "id": "devin-pro",
+      "name": "Devin Pro",
+      "kind": "wallet",
+      "unit": "美元",
+      "rule": true,
+      "placeholder": true,
+      "web": {
+        "url": "https://app.devin.ai/org/<your-org>/settings/usage",
+        "hint": [
+          "balance",
+          "usage",
+          "on-demand",
+          "remaining"
+        ]
+      },
+      "bills": {
+        "url": "https://app.devin.ai/org/<your-org>/settings/invoices",
+        "waitMs": 6000,
+        "bills": true,
+        "table": "table",
+        "pages": 1,
+        "minAmount": 100
+      },
+      "note": "Devin 的 URL 带组织 ID，必须把 <your-org> 换成你自己的（打开 Devin 设置页看地址栏）。"
+    },
+    {
+      "id": "deepseek-api",
+      "name": "DeepSeek 开放平台",
+      "kind": "wallet",
+      "unit": "元",
+      "rule": true,
+      "web": {
+        "url": "https://platform.deepseek.com/",
+        "hint": [
+          "余额",
+          "balance",
+          "¥",
+          "元"
+        ]
+      },
+      "note": "控制台首页右上角就是余额。"
+    },
+    {
+      "id": "libtv-vip",
+      "name": "LibTV 至尊版（Liblib）",
+      "kind": "quota",
+      "unit": "积分",
+      "rule": true,
+      "web": {
+        "url": "https://www.liblib.art/calculation",
+        "hint": [
+          "积分",
+          "会员",
+          "余额"
+        ],
+        "api": {
+          "url": "https://api2.liblib.art/api/www/member/account?isApp=false",
+          "auth": {
+            "header": "token",
+            "fromCookie": "usertoken"
+          }
+        }
+      },
+      "bills": {
+        "url": "https://www.liblib.art/transaction",
+        "waitMs": 6000,
+        "bills": true,
+        "clicks": [
+          "购买记录"
+        ],
+        "billsWait": 2500,
+        "table": "table",
+        "pages": 1
+      },
+      "note": "会员接口要带 liblib 域的 usertoken 请求头；购买记录页才是真实付款金额。"
+    },
+    {
+      "id": "bilibili-vip",
+      "name": "哔哩哔哩大会员",
+      "kind": "expiry",
+      "unit": "到期日",
+      "rule": true,
+      "web": {
+        "url": "https://account.bilibili.com/big",
+        "hint": [
+          "大会员",
+          "到期"
+        ]
+      },
+      "note": "只有到期日，没有余额。到期前会进 Attention。"
+    },
+    {
+      "id": "gemini",
+      "name": "Google Gemini（网页用量）",
+      "kind": "quota",
+      "unit": "百分比",
+      "rule": true,
+      "deprecated": true,
+      "web": {
+        "url": "https://gemini.google.com/usage",
+        "hint": [
+          "%",
+          "limit",
+          "用量",
+          "reset"
+        ]
+      },
+      "note": "网页用量长期满格、重置即回满，对「还剩多少」没有信息量。Google 的额度看 antigravity 的周池。"
+    },
+    {
+      "id": "antigravity",
+      "name": "Google Antigravity",
+      "kind": "quota",
+      "unit": "百分比",
+      "rule": true,
+      "cli": {
+        "binary": "agy",
+        "provider": "agy_statusline",
+        "hint": [
+          "quota",
+          "remaining_fraction",
+          "reset_time"
+        ],
+        "timeout": 20
+      },
+      "bills": {
+        "enabled": false,
+        "url": "https://play.google.com/store/account/orderhistory",
+        "waitMs": 6500,
+        "bills": true,
+        "scope": "google-ai"
+      },
+      "subscriptions": {
+        "id": "google-one",
+        "name": "Google One / Google AI Pro",
+        "url": "https://myaccount.google.com/subscriptions",
+        "items": [
+          "gemini",
+          "antigravity"
+        ],
+        "unit": "到期日",
+        "balance_kind": "none",
+        "waitMs": 5000
+      },
+      "note": "用 agy CLI 的 statusLine 在 PTY 里读 quota JSON，不用开桌面 App；续订日只在 Google 账号订阅页。"
+    },
+    {
+      "id": "jimeng-vip",
+      "name": "即梦 maestro VIP",
+      "kind": "quota",
+      "unit": "积分",
+      "rule": true,
+      "web": {
+        "enabled": false,
+        "url": "https://jimeng.jianying.com/ai-tool/home",
+        "scope": "jimeng-credits",
+        "hint": ["个人剩余积分"],
+        "waitMs": 1200
+      },
+      "cli": {
+        "binary": "dreamina-canvas",
+        "provider": "dreamina_account",
+        "hint": [
+          "可用积分",
+          "批次",
+          "会员"
+        ],
+        "timeout": 60
+      },
+      "bills": {
+        "enabled": false,
+        "url": "https://jimeng.jianying.com/ai-tool/home",
+        "bills": true,
+        "scope": "jimeng-member",
+        "waitMs": 1200
+      },
+      "note": "命令行同步总余额。官网额度核对订阅积分和本期发放记录，账单单独核对会员购买记录。"
+    },
+    {
+      "id": "younavi",
+      "name": "YouNavi",
+      "kind": "quota",
+      "unit": "积分",
+      "rule": true,
+      "desktop": {
+        "app": "YouNavi",
+        "hint": [
+          "积分",
+          "订阅",
+          "套餐",
+          "账户"
+        ],
+        "clicks": [
+          [
+            "Free Plan",
+            "FREE",
+            "Account"
+          ],
+          "订阅与积分"
+        ]
+      },
+      "note": "界面改版会换入口名，clicks 每一步都写成候选列表，按顺序兜底。"
+    }
+  ]
+}

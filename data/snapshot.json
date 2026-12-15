@@ -1,0 +1,108 @@
+{
+  "schema": "model-management-snapshot/v1",
+  "captured_at": "example:-90m",
+  "captured_at_label": "2026-01-01 18:00 北京（示例）",
+  "ledger_as_of": "2026-01-01",
+  "provenance": {
+    "kind": "example",
+    "label": "仓库示例账本"
+  },
+  "honesty": {
+    "balances": "示例数据，非真实核验",
+    "note": "本目录是仓库自带示例账本，仅用于首次运行与界面演示。"
+  },
+  "machine": {
+    "name": "example-host",
+    "os": "example"
+  },
+  "models": [
+    {
+      "id": "example-text-cloud",
+      "name": "Example Text 100",
+      "url": "https://example.com/models/text-100",
+      "source": "云API",
+      "run_status": "历史实测可用",
+      "policy": "可按请求核验调用",
+      "bucket": "已接入",
+      "capabilities": [
+        "文本大模型"
+      ],
+      "size_gb": null,
+      "verified_on": "2026-01-01",
+      "live_verified": true,
+      "commercial_cleared": true,
+      "channel_ids": [
+        "example-cloud-cli"
+      ],
+      "evidence": "示例：目录可见（非实测，仅演示）",
+      "license": "未核验（示例）",
+      "config": "示例记录，无官方 Model ID"
+    },
+    {
+      "id": "example-image-cloud",
+      "name": "Example Image 20",
+      "url": "https://example.com/models/image-20",
+      "source": "云API",
+      "run_status": "已发现待验证",
+      "policy": "待授权",
+      "bucket": "待授权",
+      "capabilities": [
+        "生图"
+      ],
+      "size_gb": null,
+      "verified_on": null,
+      "live_verified": false,
+      "commercial_cleared": false,
+      "channel_ids": [
+        "example-cloud-cli"
+      ],
+      "evidence": "示例：目录可见（非实测，仅演示）",
+      "license": "未核验（示例）",
+      "config": "示例记录，无官方 Model ID"
+    }
+  ],
+  "channels": [
+    {
+      "id": "example-cloud-cli",
+      "name": "Example Cloud CLI",
+      "type": "CLI",
+      "callable_status": "历史快照待复核",
+      "verified_on": "2026-01-01",
+      "verified_until": null,
+      "live_verified": true,
+      "supports_model_ids": [
+        "example-text-cloud",
+        "example-image-cloud"
+      ],
+      "route_ids": [
+        "example-route-text"
+      ],
+      "auth_status": "示例：历史快照待复核",
+      "cost_basis": "示例：按量（演示，无真实价格）"
+    }
+  ],
+  "routes": [
+    {
+      "id": "example-route-text",
+      "name": "示例文本路由",
+      "enabled": "按请求核验",
+      "capabilities": [
+        "文本大模型"
+      ],
+      "live_verified": true,
+      "default_model_ids": [
+        "example-text-cloud"
+      ],
+      "default_channel_ids": [
+        "example-cloud-cli"
+      ]
+    }
+  ],
+  "login_groups": [],
+  "gaps": [],
+  "counts": {
+    "已接入": 1,
+    "待授权": 1,
+    "不可用": 0
+  }
+}

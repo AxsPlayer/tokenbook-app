@@ -1,0 +1,183 @@
+{
+  "schema": "model-management-billing/v1",
+  "honesty": "合成演示",
+  "items": [
+    {
+      "id": "demo-text",
+      "name": "示例文本",
+      "vendor": "Example Cloud 1",
+      "account": "演示用户",
+      "paying": true,
+      "plan": "演示月付",
+      "related_software_ids": [],
+      "balance": {
+        "status": "已核验",
+        "unit": "百分比",
+        "value": 65,
+        "as_of": "example:-1h"
+      },
+      "provenance": {
+        "source": "示例",
+        "request_id": "demo-check-text",
+        "checked_at": "example:-1h",
+        "read_only": true
+      },
+      "usage_windows": [
+        {
+          "name": "每周限额",
+          "used_percent": 35,
+          "reset_at": "example:+3d",
+          "reset_label": "每周重置"
+        }
+      ]
+    },
+    {
+      "id": "demo-image",
+      "name": "示例绘图",
+      "vendor": "Example Cloud 1",
+      "account": "演示用户",
+      "paying": true,
+      "plan": "演示月付",
+      "related_software_ids": [
+        "demo-client"
+      ],
+      "balance": {
+        "status": "已核验",
+        "unit": "积分",
+        "value": 4200,
+        "as_of": "example:-1h"
+      },
+      "provenance": {
+        "source": "示例",
+        "request_id": "demo-check-image",
+        "checked_at": "example:-1h",
+        "read_only": true
+      },
+      "quota_denominator": 5000,
+      "credit_batches": [
+        {
+          "value": 1200,
+          "expires_at": "example:+2d",
+          "expires_label": "积分到期",
+          "bucket": "赠送积分"
+        },
+        {
+          "value": 3000,
+          "expires_at": "example:+8d",
+          "expires_label": "套餐刷新",
+          "bucket": "订阅积分"
+        }
+      ],
+      "membership": {
+        "verified": true,
+        "active": true,
+        "level": "演示",
+        "starts_at": "example:-10d",
+        "expires_at": "example:+20d"
+      },
+      "payments": [
+        {
+          "paid_at": "2001-02-03T12:00:00+08:00",
+          "amount": 12,
+          "currency": "CNY",
+          "plan": "演示月付",
+          "cycle": "monthly",
+          "kind": "订阅",
+          "order": "DEMO-ORDER-A",
+          "invoice": "DEMO-INVOICE-A",
+          "source": "合成演示",
+          "checked_at": "2001-02-03T12:00:00+08:00"
+        }
+      ],
+      "last_payment": {
+        "paid_at": "2001-02-03T12:00:00+08:00",
+        "amount": 12,
+        "currency": "CNY",
+        "plan": "演示月付",
+        "cycle": "monthly",
+        "kind": "订阅",
+        "order": "DEMO-ORDER-A",
+        "invoice": "DEMO-INVOICE-A",
+        "source": "合成演示",
+        "checked_at": "2001-02-03T12:00:00+08:00"
+      },
+      "first_paid_at": "2001-02-03T12:00:00+08:00",
+      "last_paid_at": "2001-02-03T12:00:00+08:00"
+    },
+    {
+      "id": "demo-voice",
+      "name": "示例语音",
+      "vendor": "Example Cloud 1",
+      "account": "演示用户",
+      "paying": false,
+      "plan": "演示免费",
+      "related_software_ids": [],
+      "balance": {
+        "status": "已核验",
+        "unit": "积分",
+        "value": 1500,
+        "as_of": "example:-1h"
+      },
+      "provenance": {
+        "source": "示例",
+        "request_id": "demo-check-voice",
+        "checked_at": "example:-1h",
+        "read_only": true
+      },
+      "credit_batches": [
+        {
+          "value": 1500,
+          "expires_at": "example:+5d",
+          "expires_label": "积分到期",
+          "bucket": "赠送积分"
+        }
+      ]
+    },
+    {
+      "id": "demo-storage",
+      "name": "示例存储",
+      "vendor": "Example Cloud 1",
+      "account": "演示用户",
+      "paying": true,
+      "plan": "演示月付",
+      "related_software_ids": [],
+      "balance": {
+        "status": "已核验",
+        "unit": "GB",
+        "value": 36,
+        "as_of": "example:-1h"
+      },
+      "provenance": {
+        "source": "示例",
+        "request_id": "demo-check-storage",
+        "checked_at": "example:-1h",
+        "read_only": true
+      },
+      "category": "非模型"
+    },
+    {
+      "id": "demo-hidden",
+      "name": "示例归档",
+      "vendor": "Example Cloud 1",
+      "account": "演示用户",
+      "paying": false,
+      "plan": "演示免费",
+      "related_software_ids": [],
+      "balance": {
+        "status": "未核验",
+        "unit": null,
+        "value": null,
+        "as_of": "example:-1h"
+      },
+      "provenance": {
+        "source": "示例",
+        "request_id": "demo-check-hidden",
+        "checked_at": "example:-1h",
+        "read_only": true
+      },
+      "hidden": true
+    }
+  ],
+  "verified_at": "example:-1h",
+  "display_timezone": "Asia/Shanghai"
+}

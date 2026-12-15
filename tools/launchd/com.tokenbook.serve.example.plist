@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  工作台常驻服务（示例）。
+  先把占位符换成你的路径，写到 ~/Library/LaunchAgents/com.tokenbook.serve.plist，
+  再在本机终端运行 bash tools/load-serve.sh。不要直接改本仓库里的这份模板。
+  占位符：/PATH/TO/model-management、/Users/YOU
+  注意：XML 注释里不能出现连续两个减号。
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.tokenbook.serve</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/PATH/TO/model-management/tools/serve.sh</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/PATH/TO/model-management</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/Users/YOU/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key>
+    <string>/Users/YOU</string>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+
+  <key>StandardOutPath</key>
+  <string>/Users/YOU/Library/Logs/tokenbook/server.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/YOU/Library/Logs/tokenbook/server.log</string>
+</dict>
+</plist>

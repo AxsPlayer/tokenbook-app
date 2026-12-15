@@ -1,0 +1,67 @@
+{
+  "id": "ui-aesthetic",
+  "name": "审美与前端 · 投资人级 UI 与交互",
+  "short": "审美设计",
+  "dimension": "审美与前端",
+  "difficulty": "极高",
+  "why": "对比深色和浅色界面的信息层级、交互反馈、对比度与窄屏布局。",
+  "capability": "文本大模型",
+  "repeat": 1,
+  "tasks": [
+    {
+      "id": "device-status-card",
+      "title": "深色设备监测面板",
+      "difficulty": "极高",
+      "grader": "ui_audit",
+      "style_target": "dark_luxury",
+      "required_elements": [
+        "<style",
+        "<script",
+        "tabular-nums"
+      ],
+      "required_concepts": [
+        "温度",
+        "负载",
+        "告警"
+      ],
+      "forbid_patterns": [
+        "#6366f1",
+        "#7c3aed",
+        "#8b5cf6",
+        "linear-gradient(135deg, #667eea",
+        "cdn.jsdelivr",
+        "unpkg.com",
+        "tailwindcss"
+      ],
+      "min_chars": 1800,
+      "prompt": "请输出单个自包含 HTML 代码块，包含 style 和 script，不加载外部资源。设计深色设备监测面板，展示温度、负载与告警。初始读数为 36°C 和 48%。选择一小时或一天时，用模拟数据同步更新读数、趋势线和带时间的告警列表。点击告警展开详情，可用键盘操作且有焦点反馈。使用 CSS 变量、tabular-nums、明确的文字和图标区分正常与异常，避免装饰性的炫彩渐变。适配 360px 至 720px 宽度，遵循减少动态效果的系统设置。"
+    },
+    {
+      "id": "library-reservation",
+      "title": "浅色图书馆预约组件",
+      "difficulty": "高",
+      "grader": "ui_audit",
+      "style_target": "light_minimal",
+      "required_elements": [
+        "<style",
+        "<script",
+        "tabular-nums"
+      ],
+      "required_concepts": [
+        "座位",
+        "时段",
+        "预约"
+      ],
+      "forbid_patterns": [
+        "#6366f1",
+        "#7c3aed",
+        "#8b5cf6",
+        "cdn.jsdelivr",
+        "unpkg.com",
+        "tailwindcss"
+      ],
+      "min_chars": 1500,
+      "prompt": "只输出一个自包含 HTML 代码块，包含内联 style 与 script，不使用外部资源。设计浅色图书馆座位预约组件，提供三个时段，分别有 8、0 和 4 个剩余座位。选择时段联动更新座位图，满员不可选。选择座位后显示摘要，点击确认预约后原位显示成功，可取消以恢复座位。用 CSS 变量和 tabular-nums，采用高对比度文字、细分割线和克制的动效，支持键盘与屏幕阅读器。适配 360px 至 720px 宽度。"
+    }
+  ]
+}

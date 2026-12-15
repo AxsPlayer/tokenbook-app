@@ -1,0 +1,106 @@
+{
+  "schema": "model-management-canonical/v1",
+  "raw_snapshot_sha256": "8088e30493e002b4bf280b057c643713c5d0777d4e3dc442fd6ab53f857c2882",
+  "counts": {
+    "raw_records": 2,
+    "unique_models": 2,
+    "source_offerings": 2,
+    "reference_records": 0,
+    "covered_raw_records": 2
+  },
+  "identity_policy": "按明确型号/版本归一；来源包装 ID 不等同官方 ID。构建号未披露的来源标为未确认；不同量化、版本、运行档位保留独立。目录、产品入口、工作流不计入独立模型。",
+  "uncertain_aliases": [],
+  "models": [
+    {
+      "id": "model-37f7ec7f38bc03",
+      "name": "Example Text 100",
+      "capabilities": [
+        "文本大模型"
+      ],
+      "offerings": [
+        {
+          "id": "example-text-cloud",
+          "record_id": "example-text-cloud",
+          "provider": "待核验",
+          "model_id": null,
+          "channel_ids": [
+            "example-cloud-cli"
+          ],
+          "pool_id": null,
+          "status": "已接入",
+          "policy": "可按请求核验调用",
+          "run_status": "历史实测可用",
+          "verified_on": "2026-01-01",
+          "evidence": "示例：目录可见（非实测，仅演示）",
+          "license": "未核验（示例）",
+          "config": "示例记录，无官方 Model ID",
+          "source_kind": "云API",
+          "record_name": "Example Text 100",
+          "identity_certainty": "只按此明确名称登记",
+          "auth_status": [
+            {
+              "channel_id": "example-cloud-cli",
+              "status": "示例：历史快照待复核",
+              "callable_status": "历史快照待复核"
+            }
+          ],
+          "cost_basis": [
+            "示例：按量（演示，无真实价格）"
+          ],
+          "quota_pool_id": null
+        }
+      ],
+      "identity_note": "按账本明确命名与版本登记；来源 ID 各自保留，不推断可互换。"
+    },
+    {
+      "id": "model-7fe30368c79b0d",
+      "name": "Example Image 20",
+      "capabilities": [
+        "生图"
+      ],
+      "offerings": [
+        {
+          "id": "example-image-cloud",
+          "record_id": "example-image-cloud",
+          "provider": "待核验",
+          "model_id": null,
+          "channel_ids": [
+            "example-cloud-cli"
+          ],
+          "pool_id": null,
+          "status": "待授权",
+          "policy": "待授权",
+          "run_status": "已发现待验证",
+          "verified_on": null,
+          "evidence": "示例：目录可见（非实测，仅演示）",
+          "license": "未核验（示例）",
+          "config": "示例记录，无官方 Model ID",
+          "source_kind": "云API",
+          "record_name": "Example Image 20",
+          "identity_certainty": "只按此明确名称登记",
+          "auth_status": [
+            {
+              "channel_id": "example-cloud-cli",
+              "status": "示例：历史快照待复核",
+              "callable_status": "历史快照待复核"
+            }
+          ],
+          "cost_basis": [
+            "示例：按量（演示，无真实价格）"
+          ],
+          "quota_pool_id": null
+        }
+      ],
+      "identity_note": "按账本明确命名与版本登记；来源 ID 各自保留，不推断可互换。"
+    }
+  ],
+  "references": [],
+  "record_mapping": {
+    "example-text-cloud": [
+      "model-37f7ec7f38bc03"
+    ],
+    "example-image-cloud": [
+      "model-7fe30368c79b0d"
+    ]
+  }
+}

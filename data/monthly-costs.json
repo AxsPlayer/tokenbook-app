@@ -1,0 +1,433 @@
+{
+  "usd_to_cny": 7.1,
+  "items": {
+    "example-buddy": {
+      "amount": 49,
+      "currency": "CNY",
+      "cycle": "monthly"
+    },
+    "example-devin": {
+      "amount": 88,
+      "currency": "USD",
+      "cycle": "monthly"
+    },
+    "example-grok": {
+      "amount": 56,
+      "currency": "USD",
+      "cycle": "monthly"
+    },
+    "example-dream": {
+      "amount": 239,
+      "currency": "CNY",
+      "cycle": "monthly"
+    },
+    "example-libtv": {
+      "amount": 688,
+      "currency": "CNY",
+      "cycle": "yearly"
+    },
+    "example-antigrav": {
+      "amount": 20,
+      "currency": "USD",
+      "cycle": "monthly"
+    },
+    "example-minimax": {
+      "amount": 99,
+      "currency": "CNY",
+      "cycle": "monthly"
+    }
+  },
+  "history": {
+    "2026-02": {
+      "items": {
+        "example-buddy": {
+          "amount": 49,
+          "currency": "CNY",
+          "cycle": "monthly"
+        },
+        "example-devin": {
+          "amount": 88,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-grok": {
+          "amount": 56,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-dream": {
+          "amount": 239,
+          "currency": "CNY",
+          "cycle": "monthly"
+        },
+        "example-libtv": {
+          "amount": 688,
+          "currency": "CNY",
+          "cycle": "yearly"
+        }
+      },
+      "usd_to_cny": 7.1,
+      "total_cny": 1367.73,
+      "recorded_at": "2026-02-01T09:00:00+08:00"
+    },
+    "2026-03": {
+      "items": {
+        "example-buddy": {
+          "amount": 49,
+          "currency": "CNY",
+          "cycle": "monthly"
+        },
+        "example-devin": {
+          "amount": 88,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-grok": {
+          "amount": 56,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-dream": {
+          "amount": 239,
+          "currency": "CNY",
+          "cycle": "monthly"
+        },
+        "example-libtv": {
+          "amount": 688,
+          "currency": "CNY",
+          "cycle": "yearly"
+        }
+      },
+      "usd_to_cny": 7.1,
+      "total_cny": 1367.73,
+      "recorded_at": "2026-03-01T09:00:00+08:00"
+    },
+    "2026-04": {
+      "items": {
+        "example-buddy": {
+          "amount": 49,
+          "currency": "CNY",
+          "cycle": "monthly"
+        },
+        "example-devin": {
+          "amount": 88,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-grok": {
+          "amount": 56,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-dream": {
+          "amount": 239,
+          "currency": "CNY",
+          "cycle": "monthly"
+        },
+        "example-libtv": {
+          "amount": 688,
+          "currency": "CNY",
+          "cycle": "yearly"
+        },
+        "example-minimax": {
+          "amount": 99,
+          "currency": "CNY",
+          "cycle": "monthly"
+        }
+      },
+      "usd_to_cny": 7.1,
+      "total_cny": 1466.73,
+      "recorded_at": "2026-04-01T09:00:00+08:00"
+    },
+    "2026-05": {
+      "items": {
+        "example-buddy": {
+          "amount": 49,
+          "currency": "CNY",
+          "cycle": "monthly"
+        },
+        "example-devin": {
+          "amount": 88,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-grok": {
+          "amount": 56,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-dream": {
+          "amount": 239,
+          "currency": "CNY",
+          "cycle": "monthly"
+        },
+        "example-libtv": {
+          "amount": 688,
+          "currency": "CNY",
+          "cycle": "yearly"
+        },
+        "example-minimax": {
+          "amount": 99,
+          "currency": "CNY",
+          "cycle": "monthly"
+        }
+      },
+      "usd_to_cny": 7.1,
+      "total_cny": 1466.73,
+      "recorded_at": "2026-05-01T09:00:00+08:00"
+    },
+    "2026-06": {
+      "items": {
+        "example-buddy": {
+          "amount": 49,
+          "currency": "CNY",
+          "cycle": "monthly"
+        },
+        "example-devin": {
+          "amount": 88,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-grok": {
+          "amount": 56,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-dream": {
+          "amount": 239,
+          "currency": "CNY",
+          "cycle": "monthly"
+        },
+        "example-libtv": {
+          "amount": 688,
+          "currency": "CNY",
+          "cycle": "yearly"
+        },
+        "example-antigrav": {
+          "amount": 20,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-minimax": {
+          "amount": 99,
+          "currency": "CNY",
+          "cycle": "monthly"
+        }
+      },
+      "usd_to_cny": 7.1,
+      "total_cny": 1608.73,
+      "recorded_at": "2026-06-01T09:00:00+08:00"
+    },
+    "2026-07": {
+      "items": {
+        "example-buddy": {
+          "amount": 49,
+          "currency": "CNY",
+          "cycle": "monthly"
+        },
+        "example-devin": {
+          "amount": 88,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-grok": {
+          "amount": 56,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-dream": {
+          "amount": 239,
+          "currency": "CNY",
+          "cycle": "monthly"
+        },
+        "example-libtv": {
+          "amount": 688,
+          "currency": "CNY",
+          "cycle": "yearly"
+        },
+        "example-antigrav": {
+          "amount": 20,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-minimax": {
+          "amount": 99,
+          "currency": "CNY",
+          "cycle": "monthly"
+        }
+      },
+      "usd_to_cny": 7.1,
+      "total_cny": 1608.73,
+      "recorded_at": "2026-07-01T09:00:00+08:00"
+    },
+    "2026-08": {
+      "items": {
+        "example-buddy": {
+          "amount": 49,
+          "currency": "CNY",
+          "cycle": "monthly"
+        },
+        "example-devin": {
+          "amount": 88,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-grok": {
+          "amount": 56,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-dream": {
+          "amount": 239,
+          "currency": "CNY",
+          "cycle": "monthly"
+        },
+        "example-libtv": {
+          "amount": 688,
+          "currency": "CNY",
+          "cycle": "yearly"
+        },
+        "example-antigrav": {
+          "amount": 20,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-minimax": {
+          "amount": 99,
+          "currency": "CNY",
+          "cycle": "monthly"
+        }
+      },
+      "usd_to_cny": 7.1,
+      "total_cny": 1608.73,
+      "recorded_at": "2026-08-01T09:00:00+08:00"
+    },
+    "2026-09": {
+      "items": {
+        "example-buddy": {
+          "amount": 49,
+          "currency": "CNY",
+          "cycle": "monthly"
+        },
+        "example-devin": {
+          "amount": 88,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-grok": {
+          "amount": 56,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-dream": {
+          "amount": 239,
+          "currency": "CNY",
+          "cycle": "monthly"
+        },
+        "example-libtv": {
+          "amount": 688,
+          "currency": "CNY",
+          "cycle": "yearly"
+        },
+        "example-antigrav": {
+          "amount": 20,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-minimax": {
+          "amount": 99,
+          "currency": "CNY",
+          "cycle": "monthly"
+        }
+      },
+      "usd_to_cny": 7.1,
+      "total_cny": 1608.73,
+      "recorded_at": "2026-09-01T09:00:00+08:00"
+    },
+    "2026-10": {
+      "items": {
+        "example-buddy": {
+          "amount": 49,
+          "currency": "CNY",
+          "cycle": "monthly"
+        },
+        "example-devin": {
+          "amount": 88,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-grok": {
+          "amount": 56,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-dream": {
+          "amount": 239,
+          "currency": "CNY",
+          "cycle": "monthly"
+        },
+        "example-libtv": {
+          "amount": 688,
+          "currency": "CNY",
+          "cycle": "yearly"
+        },
+        "example-antigrav": {
+          "amount": 20,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-minimax": {
+          "amount": 99,
+          "currency": "CNY",
+          "cycle": "monthly"
+        }
+      },
+      "usd_to_cny": 7.1,
+      "total_cny": 1608.73,
+      "recorded_at": "2026-10-01T09:00:00+08:00"
+    },
+    "2026-11": {
+      "items": {
+        "example-buddy": {
+          "amount": 49,
+          "currency": "CNY",
+          "cycle": "monthly"
+        },
+        "example-devin": {
+          "amount": 88,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-grok": {
+          "amount": 56,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-dream": {
+          "amount": 239,
+          "currency": "CNY",
+          "cycle": "monthly"
+        },
+        "example-libtv": {
+          "amount": 688,
+          "currency": "CNY",
+          "cycle": "yearly"
+        },
+        "example-antigrav": {
+          "amount": 20,
+          "currency": "USD",
+          "cycle": "monthly"
+        },
+        "example-minimax": {
+          "amount": 99,
+          "currency": "CNY",
+          "cycle": "monthly"
+        }
+      },
+      "usd_to_cny": 7.1,
+      "total_cny": 1608.73,
+      "recorded_at": "2026-11-01T09:00:00+08:00"
+    }
+  },
+  "updated_at": "2026-01-01T09:00:00+08:00"
+}

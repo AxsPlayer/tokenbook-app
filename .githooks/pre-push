@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+expected=$(git config --local --get tokenbook.pushURL || true)
+if [ -n "$expected" ] && [ "$2" != "$expected" ]; then
+  echo '推送地址与本机已核验的仓库不符。' >&2
+  exit 1
+fi
+while read -r ref oid remote_ref remote_oid; do
+  case "$ref" in
+    '(delete)') continue ;;
+    refs/heads/*|refs/tags/*) [ "$(git rev-parse --verify "$ref")" = "$oid" ] || exit 1 ;;
+    HEAD) [ "$(git rev-parse HEAD)" = "$oid" ] || exit 1 ;;
+    *) echo '请从本地受检分支或标签推送。' >&2; exit 1 ;;
+  esac
+done
+python3 tools/check_privacy.py --history

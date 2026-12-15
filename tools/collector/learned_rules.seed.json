@@ -1,0 +1,32 @@
+{
+  "listenhub": {
+    "pattern": "积分\\s*(-?[\\d,]+(?:\\.\\d+)?)\\s*积分\\s*·",
+    "multiplier": 1,
+    "quote": "积分 100 积分 · 0 免费生图额度",
+    "unit": "积分",
+    "created_at": "2026-01-01T00:00:00+08:00",
+    "hits": 1,
+    "misses": 6,
+    "disabled": true
+  },
+  "fish-audio": {
+    "pattern": "\\s*(-?[\\d,]+(?:\\.\\d+)?)\\s*剩余，共",
+    "multiplier": 1,
+    "quote": "1,000 剩余，共 1,000",
+    "unit": "积分",
+    "created_at": "2026-01-01T00:00:00+08:00",
+    "hits": 0,
+    "misses": 4,
+    "disabled": true
+  },
+  "workbuddy": {
+    "pattern": "积分余额\\s*(-?[\\d,]+(?:\\.\\d+)?)\\s*",
+    "multiplier": 1,
+    "quote": "积分余额 1,000.00",
+    "unit": "积分",
+    "created_at": "2026-01-01T00:00:00+08:00",
+    "hits": 0,
+    "misses": 0,
+    "disabled": false
+  }
+}

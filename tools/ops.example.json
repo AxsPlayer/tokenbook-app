@@ -1,0 +1,114 @@
+{
+  "notify": {
+    "feishu_webhook": "https://open.feishu.cn/open-apis/bot/v2/hook/xxxxxxxx",
+    "feishu_secret": "",
+    "escalate_after_minutes": 60,
+    "digest_at": "09:00",
+    "quiet": [
+      "01:00",
+      "08:00"
+    ]
+  },
+  "heartbeat": {
+    "url": "https://hc-ping.com/your-uuid",
+    "every_minutes": 30
+  },
+  "heal": {
+    "enabled": true,
+    "max_per_hour": 3
+  },
+  "checks": [
+    {
+      "type": "disk",
+      "name": "系统盘",
+      "path": "/",
+      "min_free_pct": 15
+    },
+    {
+      "type": "volume",
+      "name": "数据盘",
+      "path": "/Volumes/Data"
+    },
+    {
+      "type": "http",
+      "name": "代理出口",
+      "url": "https://www.gstatic.com/generate_204",
+      "expect_status": 204
+    },
+    {
+      "type": "http",
+      "name": "飞书接口",
+      "url": "https://open.feishu.cn",
+      "any_status": true
+    },
+    {
+      "type": "file_fresh",
+      "name": "每日备份",
+      "path": "~/Backups/latest.tar.gz",
+      "max_age_hours": 30
+    },
+    {
+      "type": "ports",
+      "name": "监听端口",
+      "allow_ports": [
+        {
+          "port": 8790,
+          "why": "示例：手机要往这台机器推数据，所以故意对局域网开放"
+        }
+      ],
+      "_说明": "allow_ports 里写数字也行；写成 {port, why} 时，体检详情会把这个理由一起写出来"
+    },
+    {
+      "type": "sleep",
+      "name": "睡眠与唤醒"
+    },
+    {
+      "type": "spend",
+      "name": "花费异常",
+      "ratio": 1.5
+    }
+  ],
+  "jobs": {
+    "com.example.etl.daily": {
+      "name": "每日增量同步",
+      "contract": {
+        "success": {
+          "exit_codes": [
+            0
+          ],
+          "alert_exit_codes": [],
+          "min_duration_ms": 500,
+          "freshness": {
+            "path": "~/data/etl/last-run.json",
+            "max_age_minutes": 1500
+          }
+        },
+        "on_failure": {
+          "retry": {
+            "max": 2,
+            "only": [
+              "network",
+              "rate_limit",
+              "timeout"
+            ]
+          },
+          "catch_up": true,
+          "escalate_after_minutes": 60
+        }
+      }
+    },
+    "com.example.web": {
+      "name": "本地页面",
+      "contract": {
+        "health": {
+          "url": "http://127.0.0.1:8000/health",
+          "expect": "ok",
+          "timeout_ms": 2000
+        },
+        "flap": {
+          "max_restarts_24h": 6
+        }
+      }
+    }
+  }
+}

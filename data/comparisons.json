@@ -1,0 +1,36 @@
+{
+  "schema": "model-management-comparisons/v1",
+  "honesty": "这是仓库自带的示例对照，没有并排评测样本，也不打分。短评仅为演示文案。",
+  "capabilities": [
+    {
+      "id": "text",
+      "name": "文本大模型",
+      "status": "示例：仅有目录可见记录，没有并排评测样本",
+      "notes": "示例能力条目，请换成你自己留档的证据。",
+      "entries": [
+        {
+          "model": "Example Text 100",
+          "channel": "Example Cloud CLI",
+          "result": "示例：目录可见，未做并排评测。",
+          "evidence": "example.com 模型目录（演示）",
+          "score": null,
+          "kind": "目录可见"
+        }
+      ],
+      "benchmarks": [
+        {
+          "model": "Example Text 100",
+          "vendor": "Example Cloud",
+          "tier": "演示档",
+          "pros": "这是仓库示例短评，不是实测分数。",
+          "cons": "请换成你自己的对照依据。",
+          "best_for": "演示工作台布局",
+          "source": "示例（example.com）",
+          "owned": true,
+          "access_via": "Example Cloud CLI",
+          "skill_id": null
+        }
+      ]
+    }
+  ]
+}

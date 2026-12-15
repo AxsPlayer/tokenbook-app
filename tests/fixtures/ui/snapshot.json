@@ -1,0 +1,111 @@
+{
+  "schema": "model-management-snapshot/v1",
+  "captured_at": "2001-02-03T12:00:00+08:00",
+  "captured_at_label": "2001-02-03 12:00 北京",
+  "ledger_as_of": "2001-02-03",
+  "provenance": {
+    "kind": "example",
+    "label": "合成演示",
+    "collections": {},
+    "live_probe": false
+  },
+  "honesty": {
+    "never_live_green": true
+  },
+  "counts": {
+    "已接入": 0,
+    "待授权": 2,
+    "不可用": 0,
+    "未分类": 0
+  },
+  "machine": {
+    "name": "示例设备",
+    "spec": "模拟环境",
+    "status": "未知",
+    "weights": {
+      "dirs": [],
+      "sizes": {}
+    },
+    "toolchain": []
+  },
+  "login_groups": [],
+  "models": [
+    {
+      "id": "demo-record-1",
+      "name": "Example Canvas",
+      "source": "Example Cloud 1",
+      "channel_ids": [
+        "demo-channel-1"
+      ],
+      "capabilities": [
+        "图片生成"
+      ],
+      "run_status": "待授权",
+      "bucket": "待授权",
+      "live_verified": false
+    },
+    {
+      "id": "demo-record-2",
+      "name": "Example Canvas",
+      "source": "Example Cloud 2",
+      "channel_ids": [
+        "demo-channel-2"
+      ],
+      "capabilities": [
+        "图片生成"
+      ],
+      "run_status": "待授权",
+      "bucket": "待授权",
+      "live_verified": false
+    }
+  ],
+  "channels": [
+    {
+      "id": "demo-channel-1",
+      "name": "Example Cloud 1",
+      "type": "API",
+      "callable_status": "待授权",
+      "auth_status": "未授权",
+      "supports_model_ids": [
+        "demo-record-1"
+      ],
+      "route_ids": [
+        "demo-route"
+      ],
+      "live_verified": false
+    },
+    {
+      "id": "demo-channel-2",
+      "name": "Example Cloud 2",
+      "type": "API",
+      "callable_status": "待授权",
+      "auth_status": "未授权",
+      "supports_model_ids": [
+        "demo-record-2"
+      ],
+      "route_ids": [
+        "demo-route"
+      ],
+      "live_verified": false
+    }
+  ],
+  "gaps": [],
+  "routes": [
+    {
+      "id": "demo-route",
+      "name": "示例绘图",
+      "enabled": false,
+      "capabilities": [
+        "图片生成"
+      ],
+      "default_model_ids": [
+        "demo-record-1",
+        "demo-record-2"
+      ],
+      "default_channel_ids": [
+        "demo-channel-1",
+        "demo-channel-2"
+      ]
+    }
+  ]
+}

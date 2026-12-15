@@ -1,0 +1,76 @@
+# 旧位置的本机配置（已迁到 ~/.config/tokenbook/config.json）；留着忽略，
+# 免得哪次降级运行又把带真实路径的文件放回仓库
+data.local.json
+
+# 旧位置的采集账户清单（已迁到 <数据目录>/accounts.json）；仓库只跟踪 accounts.example.json
+tools/collector/accounts.json
+
+# 仓库 data/ 只放标明为示例的样例账本与说明，不要把真实余额拷进来
+data/*
+!data/.gitkeep
+!data/README.md
+!data/snapshot.json
+!data/software.json
+!data/billing.json
+!data/comparisons.json
+!data/canonical.json
+!data/requests.json
+!data/spend-history.json
+# 演示用的套餐价：示例账本要能算出「本月消费」，又不能用本人的真实录入价
+!data/monthly-costs.json
+
+# Local scratch and backups
+.DS_Store
+__pycache__/
+*.py[cod]
+*.log
+.env
+.env.*
+data/*.bak*
+scratch/
+
+# 本机工作台渲染快照与审计产出（会含真实账本、显示名与本机路径），不入库
+artifacts/*
+!artifacts/.gitkeep
+artifacts/render-profile/
+artifacts/*.log
+
+# 自学习规则的旧运行期路径（现放数据目录；仓库内是 .seed.json）
+tools/collector/learned_rules.json
+
+# 本机验证截图与工作备忘，含真实账本，不入库
+.workbuddy/
+
+# 仅本机私有仓备忘，不进入公开副本
+README.private.md
+
+# 私人计划与备忘，不进开源仓库
+*.private.md
+
+# 本机运维配置：任务契约、飞书 webhook、心跳地址，不入库
+ops.local.json
+
+# 本地授权、运行状态和离线备份
+accounts.json
+config.json
+private-services.json
+credentials.json
+learned_rules.json
+.collector-daily.json
+fx-history.json
+*.local.json
+*.jsonl
+*.bundle
+*.zip
+*.dmg
+*.sqlite*
+*.pem
+*.key
+*.bak*
+tokenbook-ledger/
+tokenbook-recovery/
+.config/
+*.png
+*.jpg
+*.jpeg
+*.webp

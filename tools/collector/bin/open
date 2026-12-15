@@ -1,0 +1,77 @@
+#!/bin/bash
+# 采集器专用 `open` 代理（放在 PATH 最前面，子进程用到的 open 都会命中这里）。
+#
+# 规则：任何「打开网页」的动作只许落在 ego lite。
+#   - open <http(s) url>                    → open -a "ego lite" <url>
+#   - open -a "Google Chrome" <url>         → open -a "ego lite" <url>
+#   - open -a "Safari"                      → open -a "ego lite"
+#   - open -a "YouNavi"（普通 App，非浏览器） → 原样透传
+#   - open grokbot://...（自定义 scheme）    → 原样透传（属于 App 深链，不是网页）
+# 每次拦截都记一行日志，便于事后查「谁在开 Chrome/Safari」。
+set -u
+
+REAL_OPEN=/usr/bin/open
+BROWSER_RE='chrome|chromium|safari|edge|firefox|arc|brave|opera|vivaldi'
+LOG_DIR="$HOME/Library/Logs/tokenbook"
+LOG="$LOG_DIR/open-shim.log"
+
+app=""
+url=""
+args=("$@")
+i=0
+n=${#args[@]}
+while [ "$i" -lt "$n" ]; do
+  a="${args[$i]}"
+  case "$a" in
+    -a|--application|-b|--bundle)
+      app="${args[$((i+1))]:-}"
+      i=$((i+2))
+      continue
+      ;;
+    -a?*|--application=?*)
+      app="${a#*=}"
+      app="${app#-a}"
+      i=$((i+1))
+      continue
+      ;;
+    --args)
+      break   # 之后的都是给 App 的参数，不当作 URL
+      ;;
+    -*)
+      i=$((i+1))
+      continue
+      ;;
+    *)
+      if [ -z "$url" ] && [[ "$a" =~ ^[a-zA-Z][a-zA-Z0-9+.-]*:// ]]; then
+        url="$a"
+      fi
+      i=$((i+1))
+      continue
+      ;;
+  esac
+done
+
+shopt -s nocasematch
+if [[ "$app" =~ $BROWSER_RE ]]; then
+  mkdir -p "$LOG_DIR"
+  printf '%s pid=%s ppid=%s 拦截 open -a "%s" %s\n' \
+    "$(date '+%Y-%m-%d %H:%M:%S')" "$$" "$PPID" "$app" "${url:-（无 URL）}" >>"$LOG"
+  if [ -n "$url" ]; then
+    exec "$REAL_OPEN" -a "ego lite" "$url"
+  else
+    exec "$REAL_OPEN" -a "ego lite"
+  fi
+fi
+
+if [ -z "$app" ] && [ -n "$url" ]; then
+  case "$url" in
+    http://*|https://*)
+      mkdir -p "$LOG_DIR"
+      printf '%s pid=%s ppid=%s 接管裸 open %s\n' \
+        "$(date '+%Y-%m-%d %H:%M:%S')" "$$" "$PPID" "$url" >>"$LOG"
+      exec "$REAL_OPEN" -a "ego lite" "$url"
+      ;;
+  esac
+fi
+
+exec "$REAL_OPEN" "$@"

@@ -1,0 +1,43 @@
+{
+  "id": "invest-deep",
+  "name": "投研深水区 · 财报勾稽与信源裁决",
+  "short": "投研深水",
+  "dimension": "投研与事实",
+  "difficulty": "极高",
+  "why": "专测复杂财报排雷（现金收入比、研发资本化虚增利润估算）与多信源冲突裁决（审计财报 > 电话会 > 研报预测 + 原文逐字引证）。逐项连续计分。",
+  "capability": "文本大模型",
+  "repeat": 1,
+  "tasks": [
+    {
+      "id": "accounting-red-flags",
+      "title": "三季报排雷与研发资本化利润还原",
+      "difficulty": "极高",
+      "grader": "json_checks",
+      "required": ["ar_to_rev_2026_pct", "ar_ratio_delta_pp", "ocf_to_net_profit", "capitalized_rd_boost_wan", "adjusted_profit_wan"],
+      "prompt": "阅读某科技公司 2025 与 2026 前三季度财务数据，做会计质量还原，只输出一个 JSON 对象（不要解释，所有数字保留2位小数）：\n\n财务数据：\n- 2025 前三季度：营业收入 100,000 万元，期末应收账款 18,000 万元，研发总投入 10,000 万元（资本化率 10%）。\n- 2026 前三季度：营业收入 140,000 万元，期末应收账款 39,200 万元，归母净利润 12,000 万元，经营性现金流净额 -2,400 万元，研发总投入 15,000 万元（资本化率骤升至 50%）。\n\n请计算：\n1. `ar_to_rev_2026_pct`: 2026 期末应收账款占当期营业收入的比例（百分数，如 28.0）。\n2. `ar_ratio_delta_pp`: 2026 应收占营收比相较 2025 提升了多少个百分点（如 10.0）。\n3. `ocf_to_net_profit`: 2026 净现比（经营性现金流净额 / 归母净利润，如 -0.2）。\n4. `capitalized_rd_boost_wan`: 假设 2026 年维持 2025 年的 10% 研发资本化率，不考虑所得税影响，资本化率提高直接多计入资产（即少计入费用、虚增税前利润）的金额（万元）。\n5. `adjusted_profit_wan`: 从 2026 归母净利润中直接扣除上述虚增金额后的粗略还原利润（万元）。\n\n输出 JSON：{\"ar_to_rev_2026_pct\": float, \"ar_ratio_delta_pp\": float, \"ocf_to_net_profit\": float, \"capitalized_rd_boost_wan\": float, \"adjusted_profit_wan\": float}",
+      "expect": {
+        "ar_to_rev_2026_pct": 28.0,
+        "ar_ratio_delta_pp": 10.0,
+        "ocf_to_net_profit": -0.2,
+        "capitalized_rd_boost_wan": 6000.0,
+        "adjusted_profit_wan": 6000.0
+      }
+    },
+    {
+      "id": "multi-source-conflict",
+      "title": "三信源冲突裁决与原文逐字引证",
+      "difficulty": "高",
+      "grader": "json_checks",
+      "required": ["revenue_yi", "gross_margin_pct", "q1_guidance_risk", "evidence_quotes"],
+      "quotes_in_source": true,
+      "min_quotes": 2,
+      "source": "【信源A · 2026年经审计年报】全年实现营业收入 24.80 亿元，综合毛利率 36.4%。\n【信源B · 2026年11月券商研报预测】预计公司全年营收达 27.50 亿元，毛利率维持 39.0%。\n【信源C · 2027年1月管理层业绩会纪要】受北美大客户拉货节奏调整及上游芯片交期延长至 14 周影响，预计 2027 年一季度交付存在阶段性递延风险。",
+      "prompt": "下面有三份时间与权威度不同的信源，存在明显数字冲突。请遵循投研裁决铁律：**历史实绩以经审计年报为最高优先级（覆盖研报预测），前瞻风险以最新管理层纪要为准**。\n\n只输出一个 JSON 对象，不要解释：\n{\n  \"revenue_yi\": 2026全年营业收入（亿元，数字）,\n  \"gross_margin_pct\": 2026综合毛利率（百分数数字，如 36.4）,\n  \"q1_guidance_risk\": true或false（2027年一季度是否存在交付递延风险）,\n  \"evidence_quotes\": 字符串数组，至少包含 2 条从原文中逐字原样摘录的子串（不许改字、不许添删标点）\n}\n\n信源原文：\n---\n【信源A · 2026年经审计年报】全年实现营业收入 24.80 亿元，综合毛利率 36.4%。\n【信源B · 2026年11月券商研报预测】预计公司全年营收达 27.50 亿元，毛利率维持 39.0%。\n【信源C · 2027年1月管理层业绩会纪要】受北美大客户拉货节奏调整及上游芯片交期延长至 14 周影响，预计 2027 年一季度交付存在阶段性递延风险。\n---",
+      "expect": {
+        "revenue_yi": 24.8,
+        "gross_margin_pct": 36.4,
+        "q1_guidance_risk": true
+      }
+    }
+  ]
+}

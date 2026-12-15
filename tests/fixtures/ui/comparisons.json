@@ -1,0 +1,68 @@
+{
+  "schema": "model-management-comparisons/v1",
+  "honesty": "合成演示",
+  "capabilities": [
+    {
+      "id": "image",
+      "name": "图片生成",
+      "status": "目录可见",
+      "notes": "示例目录",
+      "entries": [
+        {
+          "model": "Example Canvas",
+          "channel": "Example Cloud 1",
+          "result": "待验证",
+          "evidence": "示例目录",
+          "score": null,
+          "kind": "目录可见"
+        }
+      ],
+      "benchmarks": [
+        {
+          "model": "Example Canvas",
+          "vendor": "Example Cloud 1",
+          "tier": "演示",
+          "owned": false,
+          "access_via": "API",
+          "pros": "演示",
+          "cons": "未实测",
+          "best_for": "图片生成",
+          "source": "示例目录"
+        }
+      ]
+    },
+    {
+      "id": "asr",
+      "name": "语音识别",
+      "status": "目录可见",
+      "notes": "示例目录",
+      "entries": [
+        {
+          "model": "Example Voice",
+          "channel": "Example Cloud 1",
+          "result": "待验证",
+          "evidence": "示例目录",
+          "score": null,
+          "kind": "目录可见"
+        }
+      ],
+      "benchmarks": [
+        {
+          "model": "Example Voice",
+          "vendor": "Example Cloud 1",
+          "tier": "演示",
+          "owned": false,
+          "access_via": "API",
+          "pros": "演示",
+          "cons": "未实测",
+          "best_for": "语音识别",
+          "source": "示例目录"
+        }
+      ]
+    }
+  ],
+  "kind_legend": {
+    "目录可见": "仅展示目录"
+  },
+  "benchmarks_updated_at": "2001-02-03"
+}

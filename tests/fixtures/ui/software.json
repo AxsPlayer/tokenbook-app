@@ -1,0 +1,20 @@
+{
+  "schema": "model-management-software/v1",
+  "as_of": "2001-02-03T12:00:00+08:00",
+  "honesty": "合成演示",
+  "items": [
+    {
+      "id": "demo-client",
+      "name": "Example Client",
+      "product": "Example Cloud 1",
+      "machine": "示例设备",
+      "kind": "CLI",
+      "version": "0.0.1",
+      "account": "演示用户",
+      "capabilities": [
+        "图片生成"
+      ],
+      "billing_id": "demo-image"
+    }
+  ]
+}
