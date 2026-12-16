@@ -2066,6 +2066,11 @@ def job_actions(job):
         return []
     if job.get("disabled") or (job.get("status") or {}).get("loaded") is False:
         return []
+    stats = job.get("stats") or {}
+    if (stats.get("last_code") == 126
+            and re.search(r"/Users/[^/\s]+/(?:Documents|Desktop|Downloads)/", job.get("command") or "")):
+        # macOS 拦住了后台读取受保护目录里的脚本：重启或立即跑只会再失败一次。
+        return []
     acts = ["restart"] if job.get("job_kind") == "service" else ["run"]
     if job.get("state") == "crashloop" and _port_of(job):
         acts.append("free_port")

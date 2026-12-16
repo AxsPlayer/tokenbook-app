@@ -29,6 +29,9 @@ CATEGORIES = {
     "timeout": ("超时", "等太久被掐断", True),
     "auth": ("登录过期", "登录态或密钥失效，要你重新登录", False),
     "permission": ("权限", "文件或系统权限不够", False),
+    "privacy": ("缺少文件访问权限",
+                "macOS 不允许后台任务读取「文稿」「桌面」或「下载」中的脚本。把运行文件移到 ~/Library/Application Support 等目录后再加载；重启不会解决。",
+                False),
     "volume": ("外接盘", "依赖的外接盘没挂上", False),
     "missing_path": ("文件缺失", "脚本或依赖的文件不在了", False),
     "port": ("端口被占", "端口被别的进程占着", False),
@@ -49,6 +52,9 @@ CATEGORIES = {
 # 真正的病因是权限——超时只是它的后果。所以硬错误在前，可重试的在后。
 _RULES = (
     ("git_conflict", re.compile(r"变基冲突|合并冲突|CONFLICT \(content\)|could not apply [a-f0-9]{7,40}", re.I)),
+    # macOS 隐私保护（TCC）：后台进程读文稿、桌面、下载时会被拦下，launchd 记成退出码 126。
+    ("privacy", re.compile(r"/Users/[^/\s]+/(?:Documents|Desktop|Downloads)/[^\n]*Operation not permitted"
+                           r"|getcwd: cannot access parent directories: Operation not permitted", re.I)),
     ("volume", re.compile(r"/Volumes/[^\s:'\"]+.*(?:No such file|not found|不存在|找不到)|(?:No such file|not found).*?/Volumes/", re.I)),
     ("permission", re.compile(r"Permission denied|PermissionError|Operation not permitted|EACCES|EPERM|权限不足|没有权限", re.I)),
     ("auth", re.compile(r"\b401\b|\b403\b|Unauthori[sz]ed|Forbidden|invalid[_ ]?(?:api[_ ]?)?key|token (?:expired|invalid)|expired token|login required|not logged in|please (?:log ?in|sign in)|未登录|登录(?:失效|过期)|重新登录|鉴权", re.I)),
@@ -180,6 +186,15 @@ def _fmt_ago(minutes):
     return f"{minutes / 1440:.0f} 天"
 
 
+_PROTECTED_DIR = re.compile(r"/Users/[^/\s]+/(?:Documents|Desktop|Downloads)/")
+
+
+def _privacy_blocked(job: dict) -> bool:
+    """退出码 126 且脚本在受保护目录：macOS 拦住了读取，不是程序本身崩溃。"""
+    stats = job.get("stats") or {}
+    return stats.get("last_code") == 126 and bool(_PROTECTED_DIR.search(job.get("command") or ""))
+
+
 def _verdict(health, triage, category=None, reason=None, since=None, **extra):
     info = category_info(category) if category else None
     out = {
@@ -241,6 +256,8 @@ def judge(job: dict, contract: dict | None = None, *, reason: str | None = None,
             diag = job.get("diagnose") or {}
             foreign_holder = diag.get("holder") and not diag.get("own")
             cat = "port" if foreign_holder else classify(reason) if reason else "crash"
+            if cat in ("silent", "unknown", "crash", "permission") and _privacy_blocked(job):
+                cat = "privacy"
             if cat in ("silent", "unknown"):
                 cat = "crash"
             return _verdict("flapping", "human", cat, reason, stats.get("last_fail_at"))

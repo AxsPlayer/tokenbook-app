@@ -149,6 +149,31 @@ class JudgeTimerTest(unittest.TestCase):
         v = ops_rules.judge(job, reason="Permission denied", heal={"used": 0, "limit": 3, "tries": 0}, now=NOW)
         self.assertEqual((v["triage"], v["category"]), ("human", "permission"))
 
+    def test_macos_privacy_block_is_not_a_crash(self):
+        log = ("shell-init: error retrieving current directory: getcwd: cannot access parent directories: "
+               "Operation not permitted\n/bin/bash: /Users/YOU/Documents/demo/scripts/daemon.sh: Operation not permitted")
+        self.assertEqual(ops_rules.classify(log), "privacy")
+        # 别的目录下的权限错误仍然算普通权限问题
+        self.assertEqual(ops_rules.classify("/bin/bash: /opt/demo/run.sh: Operation not permitted"), "permission")
+        job = service("crashloop", last_code=126, fails_24h=300, runs_24h=300)
+        job["command"] = "/bin/bash /Users/YOU/Documents/demo/scripts/daemon.sh"
+        for reason in (None, log):
+            v = ops_rules.judge(job, reason=reason, now=NOW)
+            self.assertEqual((v["triage"], v["category"], v["category_label"]), ("human", "privacy", "缺少文件访问权限"))
+            self.assertIn("重启不会解决", v["hint"])
+        job["command"] = "/bin/bash /Users/YOU/Library/Application Support/demo/daemon.sh"
+        self.assertEqual(ops_rules.judge(job, now=NOW)["category"], "crash")
+
+    def test_privacy_block_hides_restart(self):
+        import schedule_monitor
+        job = {"kind": "launchd", "project": "p", "label": "cn.demo.serve", "job_kind": "service", "state": "crashloop",
+               "status": {"loaded": True}, "stats": {"last_code": 126},
+               "command": "/bin/bash /Users/YOU/Desktop/demo/daemon.sh"}
+        with mock.patch.object(schedule_monitor, "_port_of", return_value=None):
+            self.assertEqual(schedule_monitor.job_actions(job), [])
+            job["command"] = "/bin/bash /Users/YOU/Library/Application Support/demo/daemon.sh"
+            self.assertEqual(schedule_monitor.job_actions(job), ["restart"])
+
     def test_overdue_catch_up_only_when_contract_says_so(self):
         job = timer("overdue")
         self.assertEqual(ops_rules.judge(job, heal={"used": 0, "limit": 3}, now=NOW)["triage"], "human")
